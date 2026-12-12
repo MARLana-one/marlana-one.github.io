@@ -1063,7 +1063,13 @@
     #resultsView .iqm-ci {
       display: block;
       margin-left: 0;
-      font-size: 10px;
+      font-size: 9.5px;
+      white-space: nowrap;
+      overflow: visible;
+    }
+    #resultsView td {
+      overflow: visible;
+      white-space: normal;
     }
     #resultsView th.col-hide-sm,
     #resultsView td.col-hide-sm {
@@ -1673,8 +1679,8 @@
     }
     const nonEmpty = Object.entries(counts).filter(([, c]) => c > 0);
     if (nonEmpty.length <= 1) return 'all';
-    if (counts['150k'] >= 2) return '150k';
     if (counts['500k'] >= 2) return '500k';
+    if (counts['150k'] >= 2) return '150k';
     if (counts['1m'] >= 2) return '1m';
     return 'all';
   }
