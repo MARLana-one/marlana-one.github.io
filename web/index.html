@@ -1023,14 +1023,47 @@
   }
 
   @media (max-width: 720px) {
+    .topbar {
+      height: auto;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .topbar-right {
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+    }
+    .topbar-right .btn,
+    .topbar-right .view-btn {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+    #topCiteBtn {
+      display: none;
+    }
     .hero-title {
-      font-size: 32px;
+      font-size: 30px;
     }
     .hero-lead {
-      font-size: 16px;
+      font-size: 15px;
     }
     .live-status {
       display: none;
+    }
+    #resultsView table {
+      min-width: 0;
+      width: 100%;
+    }
+    #resultsView th,
+    #resultsView td {
+      padding: 8px 6px;
+      font-size: 11.5px;
+    }
+    #resultsView .iqm-ci {
+      display: block;
+      margin-left: 0;
+      font-size: 10px;
     }
     #resultsView th.col-hide-sm,
     #resultsView td.col-hide-sm {
@@ -1126,7 +1159,7 @@
           </div>
           <div style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
             <p style="margin:0 0 10px;"><strong style="color:var(--ink-primary);">Statistics (IQM &amp; 95% CIs):</strong> Following <em>rliable</em> (Agarwal et al., NeurIPS 2021), 95% confidence intervals use a <strong>two-stage hierarchical bootstrap</strong> (2,000 resamples: resampling training seeds/copies first, then episodes within each drawn seed). Wide CIs reflect genuine inter-seed variance (3 seeds is the minimum floor; ≥5 seeds recommended for papers).</p>
-            <p style="margin:0;"><strong style="color:var(--ink-primary);">Budget Regimes:</strong> Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Use the <strong>Budget</strong> filter to rank strictly within a common step tier; <strong>≥1M / 10M asymptotic submissions</strong> are open via GitHub Issue.</p>
+            <p style="margin:0;"><strong style="color:var(--ink-primary);">Budget Regimes &amp; Implementations:</strong> Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Budget tiers (<code>100–150k</code>, <code>500k</code>, <code>≥1M</code>) are exclusive and default to a single budget tier. <code>MARLana</code> rows use a single fixed default config across all tasks, while <code>PKU-HARL</code> rows run the authors' official codebase (with per-env tuned runs badged explicitly).</p>
           </div>
         </div>
       </div>
@@ -1623,17 +1656,34 @@
     });
   }
 
+  function budgetBucket(steps) {
+    const s = Number(steps || 0);
+    if (s <= 0) return 'none';
+    if (s <= 150000) return '150k';
+    if (s <= 500000) return '500k';
+    return '1m';
+  }
+
+  function pickDefaultBudgetForTask(taskId) {
+    const allRows = (DATA && DATA.leaderboard && DATA.leaderboard[taskId]) || [];
+    const counts = { '150k': 0, '500k': 0, '1m': 0 };
+    for (const r of allRows) {
+      const b = budgetBucket(r.declared_training_steps);
+      if (b in counts) counts[b]++;
+    }
+    const nonEmpty = Object.entries(counts).filter(([, c]) => c > 0);
+    if (nonEmpty.length <= 1) return 'all';
+    if (counts['150k'] >= 2) return '150k';
+    if (counts['500k'] >= 2) return '500k';
+    if (counts['1m'] >= 2) return '1m';
+    return 'all';
+  }
+
   function getActiveRows() {
     if (!DATA || !DATA.leaderboard || !ACTIVE_TASK) return [];
     let rows = DATA.leaderboard[ACTIVE_TASK] || [];
     if (ACTIVE_BUDGET !== 'all') {
-      rows = rows.filter((r) => {
-        const s = Number(r.declared_training_steps || 0);
-        if (ACTIVE_BUDGET === '150k') return s > 0 && s <= 150000;
-        if (ACTIVE_BUDGET === '500k') return s > 0 && s <= 500000;
-        if (ACTIVE_BUDGET === '1m') return s >= 1000000;
-        return true;
-      });
+      rows = rows.filter((r) => budgetBucket(r.declared_training_steps) === ACTIVE_BUDGET);
     }
     if (ACTIVE_INFO !== 'all') {
       rows = rows.filter((r) => r.info_class === ACTIVE_INFO);
@@ -1744,12 +1794,21 @@
       els.familyFilterWrap.style.display = 'none';
     }
 
-    els.budgetFilters.innerHTML = [
-      ['all', 'All'],
-      ['150k', '≤150k'],
-      ['500k', '≤500k'],
-      ['1m', '≥1M']
-    ].map(([val, label]) => `
+    const taskRows = (DATA.leaderboard && DATA.leaderboard[ACTIVE_TASK]) || [];
+    const bucketCounts = { '150k': 0, '500k': 0, '1m': 0 };
+    for (const r of taskRows) {
+      const b = budgetBucket(r.declared_training_steps);
+      if (b in bucketCounts) bucketCounts[b]++;
+    }
+    const budgetOpts = [
+      ['150k', '100–150k'],
+      ['500k', '500k'],
+      ['1m', '≥1M'],
+    ].filter(([val]) => bucketCounts[val] > 0);
+    budgetOpts.push(['all', 'All']);
+    if (ACTIVE_BUDGET !== 'all' && !bucketCounts[ACTIVE_BUDGET]) ACTIVE_BUDGET = 'all';
+
+    els.budgetFilters.innerHTML = budgetOpts.map(([val, label]) => `
       <button class="chip ${val === ACTIVE_BUDGET ? 'active' : ''}" data-budget="${val}" type="button">${label}</button>
     `).join('');
 
@@ -1797,12 +1856,11 @@
         const regimeLabel = maxStep <= 500000 ? 'Low-budget track (≤500k steps)' : 'Mixed step budgets';
         els.budgetNoticeBar.style.display = 'block';
         els.budgetNoticeBar.innerHTML =
-          `<strong>${regimeLabel}:</strong> Ranks below span ${nonzeroSteps.length} different training step budgets. ` +
-          `Filter by <strong>Budget</strong> (≤150k / ≤500k / ≥1M) or check the Sample Efficiency curve for apples-to-apples comparisons.`;
+          `<strong>${regimeLabel}:</strong> Showing mixed training budgets. Select an exclusive <strong>Budget</strong> tier above for apples-to-apples same-budget ranking.`;
       } else if (ACTIVE_BUDGET !== 'all') {
-        const lbl = ACTIVE_BUDGET === '150k' ? '≤150k steps' : ACTIVE_BUDGET === '500k' ? '≤500k steps' : '≥1M steps';
+        const lbl = ACTIVE_BUDGET === '150k' ? '100–150k steps' : ACTIVE_BUDGET === '500k' ? '500k steps' : '≥1M steps';
         els.budgetNoticeBar.style.display = 'block';
-        els.budgetNoticeBar.innerHTML = `<strong>Fixed-budget ranking (${lbl}):</strong> Ranks recomputed strictly within this step tier.`;
+        els.budgetNoticeBar.innerHTML = `<strong>Exclusive budget tier (${lbl}):</strong> Ranks computed strictly within this step budget.`;
       } else {
         els.budgetNoticeBar.style.display = 'none';
       }
@@ -1895,9 +1953,10 @@
     els.resultsBody.innerHTML = pageRows.map((r, idx) => {
       const displayRank = startIdx + idx + 1;
       const badges = [];
-      if (r.is_recurrent) badges.push('RNN');
-      if (r.model_based) badges.push('Model-Based');
-      if (r.track === 'track2') badges.push('Verified');
+      if (r.is_recurrent) badges.push('<span class="badge">RNN</span>');
+      if (r.model_based) badges.push('<span class="badge">Model-Based</span>');
+      if (r.tuning_mode === 'per_env') badges.push('<span class="badge" style="background:#f5ebe0;color:#754d27;border-color:#d8c3aa;">Per-Env Tuned</span>');
+      if (r.track === 'track2') badges.push('<span class="badge">Verified</span>');
       const isSelected = r.run_id === SELECTED_RUN_ID;
       const isExpanded = r.run_id === EXPANDED_RUN_ID;
 
@@ -1907,7 +1966,7 @@
           <td>
             <span class="row-caret">${isExpanded ? '▾' : '▸'}</span>
             <span class="method-name">${esc(r.method_name)}</span>
-            ${badges.map((b) => `<span class="badge">${b}</span>`).join('')}
+            ${badges.join('')}
           </td>
           <td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">${esc(fmtImpl(r))}</td>
           <td class="col-hide-sm">${esc(r.info_class)}</td>
@@ -2041,7 +2100,8 @@
 
     for (let i = 0; i <= 4; i++) {
       const s = minX + (i / 4) * (maxX - minX);
-      gridSvg += `<text x="${xAt(s).toFixed(1)}" y="238" text-anchor="middle" font-size="10" fill="#6f7572">${fmtSteps(Math.round(s))}</text>`;
+      const sRound = Math.round(s);
+      gridSvg += `<text x="${xAt(s).toFixed(1)}" y="238" text-anchor="middle" font-size="10" fill="#6f7572">${sRound === 0 ? '0' : fmtSteps(sRound)}</text>`;
     }
 
     gridSvg += `<text x="14" y="122" text-anchor="middle" font-size="10" fill="#6f7572" transform="rotate(-90 14 122)">Return ↑</text>`;
@@ -2185,6 +2245,7 @@
 
   els.taskSelect.addEventListener('change', () => {
     ACTIVE_TASK = els.taskSelect.value;
+    ACTIVE_BUDGET = pickDefaultBudgetForTask(ACTIVE_TASK);
     SELECTED_RUN_ID = null;
     CURRENT_PAGE = 0;
     CURVE_DEFAULTS_INITIALIZED_FOR = null;
@@ -2437,7 +2498,7 @@
       const ey = b.y - (dy / dist) * (nh * 0.58);
       const mx = (sx + ex) / 2, my = (sy + ey) / 2 - (Math.abs(dy) < 20 ? 16 : 0);
       const isGap = kind === 'gap';
-      svg += `<path class="fm-edge" data-from="${aId}" data-to="${bId}" data-kind="${kind}" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${isGap ? '#bf3928' : '#b4b0a5'}" stroke-width="${isGap ? '1.3' : '1.1'}" ${isGap ? 'stroke-dasharray="4 3"' : ''} marker-end="url(#${isGap ? 'arr-gap' : 'arr-rep'})" opacity="${isGap ? '0.75' : '0.65'}"/>`;
+      svg += `<path class="fm-edge" data-from="${aId}" data-to="${bId}" data-kind="${kind}" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${isGap ? '#bf3928' : '#b4b0a5'}" stroke-width="${isGap ? '1.3' : '1.0'}" ${isGap ? 'stroke-dasharray="4 3"' : ''} marker-end="url(#${isGap ? 'arr-gap' : 'arr-rep'})" opacity="${isGap ? '0.55' : '0.14'}"/>`;
     });
 
     // Nodes
@@ -2462,9 +2523,9 @@
       nodeEls.forEach((n) => n.setAttribute('opacity', '1'));
       edgeEls.forEach((e) => {
         const isGap = e.dataset.kind === 'gap';
-        e.setAttribute('opacity', isGap ? '0.75' : '0.65');
+        e.setAttribute('opacity', isGap ? '0.55' : '0.14');
         e.setAttribute('stroke', isGap ? '#bf3928' : '#b4b0a5');
-        e.setAttribute('stroke-width', isGap ? '1.3' : '1.1');
+        e.setAttribute('stroke-width', isGap ? '1.3' : '1.0');
         e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-rep'})`);
       });
     }
@@ -2646,6 +2707,7 @@
       els.liveStatusText.textContent = `Updated ${new Date(DATA.generated_at).toLocaleString()} · ${totalRuns} runs`;
       const taskIds = Object.keys(DATA.tasks || {});
       ACTIVE_TASK = taskIds.find((t) => (DATA.leaderboard[t] || []).length > 0) || taskIds[0] || null;
+      ACTIVE_BUDGET = pickDefaultBudgetForTask(ACTIVE_TASK);
       renderAll();
     } catch (err) {
       els.liveStatusText.textContent = 'Offline';
