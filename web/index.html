@@ -1307,26 +1307,27 @@
         <div style="border:1px solid var(--border);background:#fbfaf6;padding:10px;overflow-x:auto;">
           <svg id="fieldMapSvg" viewBox="0 0 960 320" width="100%" height="auto" style="display:block;min-width:720px;"></svg>
         </div>
-        <div id="fieldMapInfo" style="margin-top:8px;padding:8px 12px;border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono);font-size:11.5px;color:var(--ink-secondary);">
-          Hover a node to inspect its venue, benchmarks, execution paradigm, and direct comparisons.
+        <div id="fieldMapInfo" style="margin-top:8px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--ink-secondary);line-height:1.5;">
+          Hover or click any node to inspect its venue, benchmarks, comparisons, and paper/code links.
         </div>
 
         <div style="margin-top:20px;font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Paper × Benchmark Coverage Matrix</div>
         <div class="table-wrap" style="border:1px solid var(--border);">
           <table>
             <thead>
-              <tr>
-                <th>Method / Paper</th>
-                <th>Venue</th>
-                <th>Type</th>
-                <th>Exec</th>
-                <th style="text-align:center;">MaMuJoCo</th>
-                <th style="text-align:center;">MPE</th>
-                <th style="text-align:center;">VMAS</th>
-                <th style="text-align:center;">LBF</th>
-                <th style="text-align:center;">SMAC/SMAX</th>
-                <th style="text-align:center;">Bi-Dex</th>
-                <th>MARLana One</th>
+              <tr id="fieldMatrixHead">
+                <th data-fmsort="label" style="cursor:pointer;user-select:none;">Method</th>
+                <th data-fmsort="year" style="cursor:pointer;user-select:none;">Venue</th>
+                <th data-fmsort="type" style="cursor:pointer;user-select:none;">Type</th>
+                <th data-fmsort="exec" style="cursor:pointer;user-select:none;">Exec</th>
+                <th data-fmsort="b_mamujoco" style="text-align:center;cursor:pointer;user-select:none;">MaMuJoCo</th>
+                <th data-fmsort="b_mpe" style="text-align:center;cursor:pointer;user-select:none;">MPE</th>
+                <th data-fmsort="b_vmas" style="text-align:center;cursor:pointer;user-select:none;">VMAS</th>
+                <th data-fmsort="b_lbf" style="text-align:center;cursor:pointer;user-select:none;">LBF</th>
+                <th data-fmsort="b_smac" style="text-align:center;cursor:pointer;user-select:none;">SMAC/SMAX</th>
+                <th data-fmsort="b_bidex" style="text-align:center;cursor:pointer;user-select:none;">Bi-Dex</th>
+                <th data-fmsort="status" style="cursor:pointer;user-select:none;">MARLana One</th>
+                <th>Links</th>
               </tr>
             </thead>
             <tbody id="fieldMatrixBody"></tbody>
@@ -2212,27 +2213,28 @@
   });
 
   // Literature Comparison Graph + Benchmark Matrix
+  const BENCH_LABELS = { mamujoco: 'MaMuJoCo', mpe: 'MPE', vmas: 'VMAS', lbf: 'LBF', smac: 'SMAC/SMAX', bidex: 'Bi-DexHands' };
   const FIELD_PAPERS = [
     // Model-Free On-Policy
-    { id: 'IPPO', label: 'IPPO', venue: 'arXiv 2020', type: 'Model-Free On-Policy', exec: 'DTDE', live: true, x: 95, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Live' },
-    { id: 'MAPPO', label: 'MAPPO', venue: 'NeurIPS 2022', type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 1 }, status: 'Live' },
-    { id: 'HAPPO', label: 'HAPPO', venue: 'ICLR 2022', type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 146, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'Live (HARL)' },
-    { id: 'HyperMARL', label: 'HyperMARL', venue: 'NeurIPS 2025', type: 'Hypernetwork CTDE', exec: 'CTDE', live: false, x: 95, y: 214, benchmarks: { mamujoco: 0, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Planned' },
-    { id: 'Kaleidoscope', label: 'Kaleidoscope', venue: 'NeurIPS 2024', type: 'Masked-Param CTDE', exec: 'CTDE', live: false, x: 215, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'Planned' },
+    { id: 'IPPO', label: 'IPPO', venue: 'arXiv 2020', year: 2020, type: 'Model-Free On-Policy', exec: 'DTDE', live: true, x: 95, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/2011.09533', code: 'https://github.com/MARLana-one/marlana-one.github.io/blob/main/examples/train_ppo.py' },
+    { id: 'MAPPO', label: 'MAPPO', venue: 'NeurIPS 2022', year: 2022, type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 1 }, status: 'Live', paper: 'https://arxiv.org/abs/2103.01955', code: 'https://github.com/marlbenchmark/on-policy' },
+    { id: 'HAPPO', label: 'HAPPO', venue: 'ICLR 2022', year: 2022, type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 146, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'Live (HARL)', paper: 'https://arxiv.org/abs/2109.11251', code: 'https://github.com/PKU-MARL/HARL' },
+    { id: 'HyperMARL', label: 'HyperMARL', venue: 'NeurIPS 2025', year: 2025, type: 'Hypernetwork CTDE', exec: 'CTDE', live: false, x: 95, y: 214, benchmarks: { mamujoco: 0, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Planned', paper: 'https://arxiv.org/abs/2412.04233', code: 'https://github.com/KaleabTessera/HyperMARL' },
+    { id: 'Kaleidoscope', label: 'Kaleidoscope', venue: 'NeurIPS 2024', year: 2024, type: 'Masked-Param CTDE', exec: 'CTDE', live: false, x: 215, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'Planned', paper: 'https://openreview.net/forum?id=576787', code: 'https://github.com/LXXXXR/Kaleidoscope' },
     // Model-Free Off-Policy
-    { id: 'QMIX', label: 'QMIX / VDN', venue: 'ICML 2018', type: 'Value Decomp', exec: 'CTDE', live: true, x: 375, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 1, smac: 1, bidex: 0 }, status: 'Live (LBF)' },
-    { id: 'FACMAC', label: 'FACMAC', venue: 'NeurIPS 2021', type: 'Value-Mixed Off-Pol', exec: 'CTDE', live: true, x: 375, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
-    { id: 'MATD3', label: 'MATD3', venue: 'IJCAI 2019', type: 'Off-Policy Det.', exec: 'CTDE', live: true, x: 375, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
-    { id: 'HASAC', label: 'HASAC', venue: 'ICLR 2024', type: 'Off-Policy MaxEnt', exec: 'CTDE', live: true, x: 495, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'Live (HARL)' },
+    { id: 'QMIX', label: 'QMIX / VDN', venue: 'ICML 2018', year: 2018, type: 'Value Decomp', exec: 'CTDE', live: true, x: 375, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 1, smac: 1, bidex: 0 }, status: 'Live (LBF)', paper: 'https://arxiv.org/abs/1803.11485', code: 'https://github.com/uoe-agents/epymarl' },
+    { id: 'FACMAC', label: 'FACMAC', venue: 'NeurIPS 2021', year: 2021, type: 'Value-Mixed Off-Pol', exec: 'CTDE', live: true, x: 375, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/2003.06709', code: 'https://github.com/oxwhirl/facmac' },
+    { id: 'MATD3', label: 'MATD3', venue: 'IJCAI 2019', year: 2019, type: 'Off-Policy Det.', exec: 'CTDE', live: true, x: 375, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 0, smac: 0, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/1910.01465', code: 'https://github.com/PKU-MARL/HARL' },
+    { id: 'HASAC', label: 'HASAC', venue: 'ICLR 2024', year: 2024, type: 'Off-Policy MaxEnt', exec: 'CTDE', live: true, x: 495, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'Live (HARL)', paper: 'https://arxiv.org/abs/2306.10715', code: 'https://github.com/PKU-MARL/HARL' },
     // Model-Based World Models
-    { id: 'MAMBA', label: 'MAMBA', venue: 'NeurIPS 2022', type: 'Model-Based RSSM', exec: 'Comm', live: false, x: 645, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTCE/Comm (Soon)' },
-    { id: 'MARIE', label: 'MARIE', venue: 'ICLR 2025', type: 'Model-Based Transf.', exec: 'CTDE*', live: false, x: 645, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTDE-Audit' },
-    { id: 'DIMA', label: 'DIMA', venue: 'NeurIPS 2025', type: 'Model-Based Diff.', exec: 'CTDE*', live: false, x: 645, y: 214, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'CTDE-Audit' },
-    { id: 'MB-MASAC', label: 'MB-MASAC', venue: 'MARLana 2026', type: 'Model-Based MBPO', exec: 'CTDE', live: true, x: 645, y: 274, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
+    { id: 'MAMBA', label: 'MAMBA', venue: 'NeurIPS 2022', year: 2022, type: 'Model-Based RSSM', exec: 'Comm', live: false, x: 645, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTCE/Comm (Soon)', paper: 'https://arxiv.org/abs/2205.15023', code: 'https://github.com/jbr-ai-labs/mamba' },
+    { id: 'MARIE', label: 'MARIE', venue: 'ICLR 2025', year: 2025, type: 'Model-Based Transf.', exec: 'CTDE*', live: false, x: 645, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2406.15836', code: 'https://github.com/breez3young/MARIE' },
+    { id: 'DIMA', label: 'DIMA', venue: 'NeurIPS 2025', year: 2025, type: 'Model-Based Diff.', exec: 'CTDE*', live: false, x: 645, y: 214, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2505.20922', code: 'https://github.com/breez3young/DIMA' },
+    { id: 'MB-MASAC', label: 'MB-MASAC', venue: 'MARLana 2026', year: 2026, type: 'Model-Based MBPO', exec: 'CTDE', live: true, x: 645, y: 274, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live', paper: '', code: 'https://github.com/MARLana-one/marlana-one.github.io/blob/main/examples/train_mbpo.py' },
     // Diffusion / Flow & Centralized
-    { id: 'MAT', label: 'MAT / CMAT', venue: 'NeurIPS 22 / 25', type: 'Seq. Transformer', exec: 'CTCE', live: false, x: 845, y: 78, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'CTCE (Soon)' },
-    { id: 'OMAD', label: 'OMAD', venue: 'ICML 2026', type: 'Online Diffusion', exec: 'CTDE*', live: false, x: 845, y: 158, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'CTDE-Audit' },
-    { id: 'OMAF', label: 'OMAF', venue: 'arXiv 2026', type: 'One-Step Flow', exec: 'CTDE', live: false, x: 845, y: 238, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'No Code Yet' },
+    { id: 'MAT', label: 'MAT / CMAT', venue: 'NeurIPS 22 / 25', year: 2025, type: 'Seq. Transformer', exec: 'CTCE', live: false, x: 845, y: 78, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'CTCE (Soon)', paper: 'https://arxiv.org/abs/2205.14953', code: 'https://github.com/PKU-MARL/Multi-Agent-Transformer' },
+    { id: 'OMAD', label: 'OMAD', venue: 'ICML 2026', year: 2026, type: 'Online Diffusion', exec: 'CTDE*', live: false, x: 845, y: 158, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2602.18291', code: 'https://github.com/lizr16/OMAD' },
+    { id: 'OMAF', label: 'OMAF', venue: 'arXiv 2026', year: 2026, type: 'One-Step Flow', exec: 'CTDE', live: false, x: 845, y: 238, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'No Code Yet', paper: 'https://arxiv.org/abs/2610.01882', code: '' },
   ];
 
   // [from, to, kind]  kind: 'reported' (paper compares against) | 'gap' (disconnected in literature)
@@ -2326,9 +2328,11 @@
     }
     els.fieldMapSvg.innerHTML = svg;
 
-    // Hover interactivity
+    // Hover & click-to-pin interactivity
     const nodeEls = els.fieldMapSvg.querySelectorAll('.fm-node');
     const edgeEls = els.fieldMapSvg.querySelectorAll('.fm-edge');
+    let pinnedId = null;
+
     function resetHighlight() {
       nodeEls.forEach((n) => n.setAttribute('opacity', '1'));
       edgeEls.forEach((e) => {
@@ -2339,58 +2343,135 @@
         e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-rep'})`);
       });
     }
+
+    function showNodeDetail(id) {
+      const p = byId[id];
+      const connected = new Set([id]);
+      const compares = [];
+      const gaps = [];
+      edgeEls.forEach((e) => {
+        if (e.dataset.from === id || e.dataset.to === id) {
+          connected.add(e.dataset.from);
+          connected.add(e.dataset.to);
+          const isGap = e.dataset.kind === 'gap';
+          e.setAttribute('opacity', '1');
+          e.setAttribute('stroke', isGap ? '#bf3928' : '#080808');
+          e.setAttribute('stroke-width', '2');
+          e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-hi'})`);
+          if (isGap) gaps.push(e.dataset.from === id ? e.dataset.to : e.dataset.from);
+          else if (e.dataset.from === id) compares.push(e.dataset.to);
+        } else {
+          e.setAttribute('opacity', '0.12');
+        }
+      });
+      nodeEls.forEach((other) => other.setAttribute('opacity', connected.has(other.dataset.id) ? '1' : '0.25'));
+      const bList = Object.entries(p.benchmarks).filter(([, v]) => v).map(([k]) => BENCH_LABELS[k] || k).join(', ');
+      const links = [
+        p.paper ? `<a href="${esc(p.paper)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">Paper ↗</a>` : '',
+        p.code ? `<a href="${esc(p.code)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">Code ↗</a>` : ''
+      ].filter(Boolean).join(' · ');
+      els.fieldMapInfo.innerHTML = `
+        <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div>
+            <strong style="color:var(--ink-primary);font-size:13px;">${esc(p.label)}</strong>
+            <span style="color:var(--ink-muted);margin-left:6px;">${esc(p.venue)} · ${esc(p.type)} (${esc(p.exec)})</span>
+            <span class="badge" style="margin-left:8px;${p.live ? 'background:#e6f0ef;color:#224a4a;border-color:#9fc0bd;' : ''}">${esc(p.status)}</span>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:11.5px;">${links}</div>
+        </div>
+        <div style="margin-top:4px;font-size:11.5px;color:var(--ink-secondary);display:flex;flex-wrap:wrap;gap:14px;">
+          <span><strong>Benchmarks:</strong> ${esc(bList || '—')}</span>
+          ${compares.length ? `<span><strong>Benchmarked vs:</strong> ${esc(compares.join(', '))}</span>` : ''}
+          ${gaps.length ? `<span style="color:#bf3928;"><strong>Missing comparison:</strong> ${esc(gaps.join(', '))}</span>` : ''}
+        </div>`;
+    }
+
     nodeEls.forEach((n) => {
       n.addEventListener('mouseenter', () => {
-        const id = n.dataset.id;
-        const p = byId[id];
-        const connected = new Set([id]);
-        const compares = [];
-        const gaps = [];
-        edgeEls.forEach((e) => {
-          if (e.dataset.from === id || e.dataset.to === id) {
-            connected.add(e.dataset.from);
-            connected.add(e.dataset.to);
-            const isGap = e.dataset.kind === 'gap';
-            e.setAttribute('opacity', '1');
-            e.setAttribute('stroke', isGap ? '#bf3928' : '#080808');
-            e.setAttribute('stroke-width', '2');
-            e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-hi'})`);
-            if (isGap) gaps.push(e.dataset.from === id ? e.dataset.to : e.dataset.from);
-            else if (e.dataset.from === id) compares.push(e.dataset.to);
-          } else {
-            e.setAttribute('opacity', '0.12');
-          }
-        });
-        nodeEls.forEach((other) => other.setAttribute('opacity', connected.has(other.dataset.id) ? '1' : '0.25'));
-        const bList = Object.entries(p.benchmarks).filter(([, v]) => v).map(([k]) => k).join(', ');
-        els.fieldMapInfo.textContent =
-          `${p.label} (${p.venue}) · ${p.type} · Exec: ${p.exec} · Benchmarks: [${bList}]` +
-          (compares.length ? ` · Compares vs: ${compares.join(', ')}` : '') +
-          (gaps.length ? ` · Unbridged gap: ${gaps.join(', ')}` : '') +
-          ` · MARLana One: ${p.status}`;
+        if (!pinnedId) showNodeDetail(n.dataset.id);
       });
-      n.addEventListener('mouseleave', resetHighlight);
+      n.addEventListener('mouseleave', () => {
+        if (!pinnedId) resetHighlight();
+      });
+      n.addEventListener('click', () => {
+        const id = n.dataset.id;
+        if (pinnedId === id) {
+          pinnedId = null;
+          resetHighlight();
+        } else {
+          pinnedId = id;
+          showNodeDetail(id);
+        }
+      });
     });
 
-    // Render Benchmark Coverage Matrix
-    const dot = (v) => v
-      ? '<span style="color:#326868;font-weight:700;">●</span>'
-      : '<span style="color:#d0ccc0;">·</span>';
-    els.fieldMatrixBody.innerHTML = FIELD_PAPERS.map((p) => `
-      <tr>
-        <td><span class="method-name">${esc(p.label)}</span></td>
-        <td class="mono-cell">${esc(p.venue)}</td>
-        <td>${esc(p.type)}</td>
-        <td class="mono-cell">${esc(p.exec)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.mamujoco)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.mpe)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.vmas)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.lbf)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.smac)}</td>
-        <td style="text-align:center;">${dot(p.benchmarks.bidex)}</td>
-        <td><span class="badge" style="${p.live ? 'background:#e6f0ef;color:#224a4a;border-color:#9fc0bd;' : ''}">${esc(p.status)}</span></td>
-      </tr>
-    `).join('');
+    // Sortable Benchmark Coverage Matrix
+    let fmSortKey = 'year';
+    let fmSortAsc = false;
+    const headRow = document.getElementById('fieldMatrixHead');
+
+    function getSortVal(p, key) {
+      if (key.startsWith('b_')) return p.benchmarks[key.slice(2)] || 0;
+      if (key === 'year') return p.year || 0;
+      return String(p[key] || '').toLowerCase();
+    }
+
+    function renderMatrixRows() {
+      const sorted = [...FIELD_PAPERS].sort((a, b) => {
+        const va = getSortVal(a, fmSortKey);
+        const vb = getSortVal(b, fmSortKey);
+        if (va < vb) return fmSortAsc ? -1 : 1;
+        if (va > vb) return fmSortAsc ? 1 : -1;
+        return a.label.localeCompare(b.label);
+      });
+
+      if (headRow) {
+        headRow.querySelectorAll('th[data-fmsort]').forEach((th) => {
+          const base = th.dataset.baseLabel || th.textContent.replace(/\s*[▲▼]$/, '');
+          th.dataset.baseLabel = base;
+          th.textContent = th.dataset.fmsort === fmSortKey ? `${base} ${fmSortAsc ? '▲' : '▼'}` : base;
+        });
+      }
+
+      const dot = (v) => v
+        ? '<span style="color:#326868;font-weight:700;">●</span>'
+        : '<span style="color:#d0ccc0;">·</span>';
+      els.fieldMatrixBody.innerHTML = sorted.map((p) => {
+        const linkParts = [];
+        if (p.paper) linkParts.push(`<a href="${esc(p.paper)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">Paper</a>`);
+        if (p.code) linkParts.push(`<a href="${esc(p.code)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;text-underline-offset:2px;">Code</a>`);
+        return `
+        <tr>
+          <td><span class="method-name">${esc(p.label)}</span></td>
+          <td class="mono-cell">${esc(p.venue)}</td>
+          <td>${esc(p.type)}</td>
+          <td class="mono-cell">${esc(p.exec)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.mamujoco)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.mpe)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.vmas)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.lbf)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.smac)}</td>
+          <td style="text-align:center;">${dot(p.benchmarks.bidex)}</td>
+          <td><span class="badge" style="${p.live ? 'background:#e6f0ef;color:#224a4a;border-color:#9fc0bd;' : ''}">${esc(p.status)}</span></td>
+          <td class="mono-cell" style="font-size:11.5px;white-space:nowrap;">${linkParts.join(' · ') || '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    if (headRow) {
+      headRow.addEventListener('click', (e) => {
+        const th = e.target.closest('th[data-fmsort]');
+        if (!th) return;
+        const key = th.dataset.fmsort;
+        if (fmSortKey === key) fmSortAsc = !fmSortAsc;
+        else {
+          fmSortKey = key;
+          fmSortAsc = key.startsWith('b_') || key === 'year' ? false : true;
+        }
+        renderMatrixRows();
+      });
+    }
+    renderMatrixRows();
   }
 
   // View switch
