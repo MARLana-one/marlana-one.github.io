@@ -1022,14 +1022,18 @@
     }
   }
 
-  @media (max-width: 650px) {
+  @media (max-width: 720px) {
     .hero-title {
-      font-size: 34px;
+      font-size: 32px;
     }
     .hero-lead {
-      font-size: 18px;
+      font-size: 16px;
     }
     .live-status {
+      display: none;
+    }
+    #resultsView th.col-hide-sm,
+    #resultsView td.col-hide-sm {
       display: none;
     }
   }
@@ -1046,13 +1050,19 @@
       </span>
     </div>
     <div class="topbar-right">
+      <a class="btn btn-secondary" href="#fieldMapSection" style="text-decoration:none;">
+        Field Map
+      </a>
+      <button class="btn btn-secondary" id="toggleMethodBtn" type="button">
+        Methodology
+      </button>
       <button class="btn btn-secondary" id="topCiteBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
         Cite
       </button>
       <button class="btn btn-secondary" id="toggleKitBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Use a Task
+        Get Starter Kit
       </button>
       <button class="btn btn-primary" id="toggleSubmitBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -1070,11 +1080,11 @@
           <circle cx="3" cy="3" r="1.7"/><circle cx="23" cy="3" r="1.7"/><circle cx="3" cy="8" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="18" cy="8" r="1.7"/><circle cx="23" cy="8" r="1.7"/><circle cx="3" cy="13" r="1.7"/><circle cx="13" cy="13" r="1.7"/><circle cx="23" cy="13" r="1.7"/><circle cx="3" cy="18" r="1.7"/><circle cx="23" cy="18" r="1.7"/><circle cx="3" cy="23" r="1.7"/><circle cx="23" cy="23" r="1.7"/><circle cx="3" cy="28" r="1.7"/><circle cx="23" cy="28" r="1.7"/><circle cx="3" cy="33" r="1.7"/><circle cx="23" cy="33" r="1.7"/><circle cx="40.5" cy="3" r="1.7"/><circle cx="45.5" cy="3" r="1.7"/><circle cx="50.5" cy="3" r="1.7"/><circle cx="35.5" cy="8" r="1.7"/><circle cx="55.5" cy="8" r="1.7"/><circle cx="35.5" cy="13" r="1.7"/><circle cx="55.5" cy="13" r="1.7"/><circle cx="35.5" cy="18" r="1.7"/><circle cx="40.5" cy="18" r="1.7"/><circle cx="45.5" cy="18" r="1.7"/><circle cx="50.5" cy="18" r="1.7"/><circle cx="55.5" cy="18" r="1.7"/><circle cx="35.5" cy="23" r="1.7"/><circle cx="55.5" cy="23" r="1.7"/><circle cx="35.5" cy="28" r="1.7"/><circle cx="55.5" cy="28" r="1.7"/><circle cx="35.5" cy="33" r="1.7"/><circle cx="55.5" cy="33" r="1.7"/><circle cx="68.0" cy="3" r="1.7"/><circle cx="73.0" cy="3" r="1.7"/><circle cx="78.0" cy="3" r="1.7"/><circle cx="83.0" cy="3" r="1.7"/><circle cx="68.0" cy="8" r="1.7"/><circle cx="88.0" cy="8" r="1.7"/><circle cx="68.0" cy="13" r="1.7"/><circle cx="88.0" cy="13" r="1.7"/><circle cx="68.0" cy="18" r="1.7"/><circle cx="73.0" cy="18" r="1.7"/><circle cx="78.0" cy="18" r="1.7"/><circle cx="83.0" cy="18" r="1.7"/><circle cx="68.0" cy="23" r="1.7"/><circle cx="78.0" cy="23" r="1.7"/><circle cx="68.0" cy="28" r="1.7"/><circle cx="83.0" cy="28" r="1.7"/><circle cx="68.0" cy="33" r="1.7"/><circle cx="88.0" cy="33" r="1.7"/><circle cx="100.5" cy="3" r="1.7"/><circle cx="100.5" cy="8" r="1.7"/><circle cx="100.5" cy="13" r="1.7"/><circle cx="100.5" cy="18" r="1.7"/><circle cx="100.5" cy="23" r="1.7"/><circle cx="100.5" cy="28" r="1.7"/><circle cx="100.5" cy="33" r="1.7"/><circle cx="105.5" cy="33" r="1.7"/><circle cx="110.5" cy="33" r="1.7"/><circle cx="115.5" cy="33" r="1.7"/><circle cx="120.5" cy="33" r="1.7"/><circle cx="138.0" cy="3" r="1.7"/><circle cx="143.0" cy="3" r="1.7"/><circle cx="148.0" cy="3" r="1.7"/><circle cx="133.0" cy="8" r="1.7"/><circle cx="153.0" cy="8" r="1.7"/><circle cx="133.0" cy="13" r="1.7"/><circle cx="153.0" cy="13" r="1.7"/><circle cx="133.0" cy="18" r="1.7"/><circle cx="138.0" cy="18" r="1.7"/><circle cx="143.0" cy="18" r="1.7"/><circle cx="148.0" cy="18" r="1.7"/><circle cx="153.0" cy="18" r="1.7"/><circle cx="133.0" cy="23" r="1.7"/><circle cx="153.0" cy="23" r="1.7"/><circle cx="133.0" cy="28" r="1.7"/><circle cx="153.0" cy="28" r="1.7"/><circle cx="133.0" cy="33" r="1.7"/><circle cx="153.0" cy="33" r="1.7"/><circle cx="165.5" cy="3" r="1.7"/><circle cx="185.5" cy="3" r="1.7"/><circle cx="165.5" cy="8" r="1.7"/><circle cx="170.5" cy="8" r="1.7"/><circle cx="185.5" cy="8" r="1.7"/><circle cx="165.5" cy="13" r="1.7"/><circle cx="175.5" cy="13" r="1.7"/><circle cx="185.5" cy="13" r="1.7"/><circle cx="165.5" cy="18" r="1.7"/><circle cx="180.5" cy="18" r="1.7"/><circle cx="185.5" cy="18" r="1.7"/><circle cx="165.5" cy="23" r="1.7"/><circle cx="185.5" cy="23" r="1.7"/><circle cx="165.5" cy="28" r="1.7"/><circle cx="185.5" cy="28" r="1.7"/><circle cx="165.5" cy="33" r="1.7"/><circle cx="185.5" cy="33" r="1.7"/><circle cx="203.0" cy="3" r="1.7"/><circle cx="208.0" cy="3" r="1.7"/><circle cx="213.0" cy="3" r="1.7"/><circle cx="198.0" cy="8" r="1.7"/><circle cx="218.0" cy="8" r="1.7"/><circle cx="198.0" cy="13" r="1.7"/><circle cx="218.0" cy="13" r="1.7"/><circle cx="198.0" cy="18" r="1.7"/><circle cx="203.0" cy="18" r="1.7"/><circle cx="208.0" cy="18" r="1.7"/><circle cx="213.0" cy="18" r="1.7"/><circle cx="218.0" cy="18" r="1.7"/><circle cx="198.0" cy="23" r="1.7"/><circle cx="218.0" cy="23" r="1.7"/><circle cx="198.0" cy="28" r="1.7"/><circle cx="218.0" cy="28" r="1.7"/><circle cx="198.0" cy="33" r="1.7"/><circle cx="218.0" cy="33" r="1.7"/><circle cx="258.0" cy="3" r="1.7"/><circle cx="263.0" cy="3" r="1.7"/><circle cx="268.0" cy="3" r="1.7"/><circle cx="253.0" cy="8" r="1.7"/><circle cx="273.0" cy="8" r="1.7"/><circle cx="253.0" cy="13" r="1.7"/><circle cx="273.0" cy="13" r="1.7"/><circle cx="253.0" cy="18" r="1.7"/><circle cx="273.0" cy="18" r="1.7"/><circle cx="253.0" cy="23" r="1.7"/><circle cx="273.0" cy="23" r="1.7"/><circle cx="253.0" cy="28" r="1.7"/><circle cx="273.0" cy="28" r="1.7"/><circle cx="258.0" cy="33" r="1.7"/><circle cx="263.0" cy="33" r="1.7"/><circle cx="268.0" cy="33" r="1.7"/><circle cx="285.5" cy="3" r="1.7"/><circle cx="305.5" cy="3" r="1.7"/><circle cx="285.5" cy="8" r="1.7"/><circle cx="290.5" cy="8" r="1.7"/><circle cx="305.5" cy="8" r="1.7"/><circle cx="285.5" cy="13" r="1.7"/><circle cx="295.5" cy="13" r="1.7"/><circle cx="305.5" cy="13" r="1.7"/><circle cx="285.5" cy="18" r="1.7"/><circle cx="300.5" cy="18" r="1.7"/><circle cx="305.5" cy="18" r="1.7"/><circle cx="285.5" cy="23" r="1.7"/><circle cx="305.5" cy="23" r="1.7"/><circle cx="285.5" cy="28" r="1.7"/><circle cx="305.5" cy="28" r="1.7"/><circle cx="285.5" cy="33" r="1.7"/><circle cx="305.5" cy="33" r="1.7"/><circle cx="318.0" cy="3" r="1.7"/><circle cx="323.0" cy="3" r="1.7"/><circle cx="328.0" cy="3" r="1.7"/><circle cx="333.0" cy="3" r="1.7"/><circle cx="338.0" cy="3" r="1.7"/><circle cx="318.0" cy="8" r="1.7"/><circle cx="318.0" cy="13" r="1.7"/><circle cx="318.0" cy="18" r="1.7"/><circle cx="323.0" cy="18" r="1.7"/><circle cx="328.0" cy="18" r="1.7"/><circle cx="333.0" cy="18" r="1.7"/><circle cx="318.0" cy="23" r="1.7"/><circle cx="318.0" cy="28" r="1.7"/><circle cx="318.0" cy="33" r="1.7"/><circle cx="323.0" cy="33" r="1.7"/><circle cx="328.0" cy="33" r="1.7"/><circle cx="333.0" cy="33" r="1.7"/><circle cx="338.0" cy="33" r="1.7"/>
         </svg>
       </div>
-      <h1 class="hero-title">Reliable benchmarks for Multi-Agent Reinforcement Learning.</h1>
+      <h1 class="hero-title">Reliable benchmarks for Multi-Agent RL.</h1>
       <p class="hero-lead">Same tasks. Same seeds. Real rollouts.</p>
     </section>
 
-    <!-- 3. Compact Single-Row Task Tabs & Info Filter Bar -->
+    <!-- 3. Compact Single-Row Task & Filter Bar -->
     <div class="control-bar">
       <div class="control-group" style="padding: 0; gap: 8px;">
         <div class="control-group" id="familyFilterWrap" style="display: none;">
@@ -1084,9 +1094,13 @@
         <div class="task-tabs" id="taskTabs" role="tablist" aria-label="Benchmark Tasks"></div>
         <select class="task-select" id="taskSelect" aria-label="Select Benchmark Task" style="display: none;"></select>
       </div>
-      <div class="control-group" style="gap: 14px;">
-        <div class="control-group" role="group" aria-label="Filter by Info Class">
-          <span class="control-label">Info:</span>
+      <div class="control-group" style="gap: 12px; flex-wrap: wrap;">
+        <div class="control-group" role="group" aria-label="Filter by Training Budget">
+          <span class="control-label">Budget:</span>
+          <div class="control-group" id="budgetFilters"></div>
+        </div>
+        <div class="control-group" role="group" aria-label="Filter by Training Paradigm">
+          <span class="control-label">Paradigm:</span>
           <div class="control-group" id="infoFilters"></div>
         </div>
         <div class="control-group" role="group" aria-label="Filter by Tuning Mode">
@@ -1095,6 +1109,26 @@
         </div>
       </div>
     </div>
+
+    <!-- 4. Collapsible Methodology & Verification Drawer -->
+    <section class="drawer" id="methodDrawer" aria-label="Methodology and Verification">
+      <div class="kit-container">
+        <div class="drawer-header">
+          <h2 class="drawer-title">Methodology &amp; Verification Scope</h2>
+          <button class="drawer-close" id="closeMethodBtn" type="button">Close</button>
+        </div>
+        <div class="kit-grid">
+          <div style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
+            <p style="margin:0 0 10px;"><strong style="color:var(--ink-primary);">What ONNX verification proves:</strong> Every score is produced by running the submitted <code>.onnx</code> graphs on pinned environment packages and deterministic evaluation seeds (<code>20000+</code>). The validator enforces each agent's exact local observation shape (<code>obs_dim</code>), finite actions, deterministic greedy rollouts, and per-step latency — preventing silent global-state leaks at execution time.</p>
+            <p style="margin:0;"><strong style="color:var(--ink-primary);">What is self-declared (not verified by ONNX):</strong> Training step budget, training-time privileged observations/critic type, and hyperparameter tuning effort cannot be proven from weights alone. Those fields are declared in <code>meta.yaml</code> and auditable via linked code and downloadable checkpoints.</p>
+          </div>
+          <div style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
+            <p style="margin:0 0 10px;"><strong style="color:var(--ink-primary);">Statistics (IQM &amp; 95% CIs):</strong> Following <em>rliable</em> (Agarwal et al., NeurIPS 2021), 95% confidence intervals use a <strong>two-stage hierarchical bootstrap</strong> (2,000 resamples: resampling training seeds/copies first, then episodes within each drawn seed). Wide CIs reflect genuine inter-seed variance (3 seeds is the minimum floor; ≥5 seeds recommended for papers).</p>
+            <p style="margin:0;"><strong style="color:var(--ink-primary);">Budget Regimes:</strong> Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Use the <strong>Budget</strong> filter to rank strictly within a common step tier; <strong>≥1M / 10M asymptotic submissions</strong> are open via GitHub Issue.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 4a. Collapsible Task Starter Kit Drawer -->
     <section class="drawer" id="kitDrawer" aria-label="Task Starter Kit">
@@ -1228,13 +1262,14 @@
           <div class="view-switch" role="tablist" aria-label="Leaderboard View">
             <button class="view-btn active" id="viewResultsBtn" type="button">Results</button>
             <button class="view-btn" id="viewProtocolBtn" type="button">Protocol &amp; Gaps</button>
-            <button class="view-btn" id="viewFieldMapBtn" type="button">Field Map</button>
           </div>
-          <button class="btn-ghost" id="getTaskCodeBtn" type="button">Get Task Code</button>
+          <button class="btn-ghost" id="getTaskCodeBtn" type="button">Get Starter Kit</button>
           <button class="btn-ghost" id="copyLatexBtn" type="button">Copy LaTeX</button>
           <button class="btn-ghost" id="downloadCsvBtn" type="button">Download CSV</button>
         </div>
       </div>
+
+      <div id="budgetNoticeBar" style="display:none;padding:7px 16px;border-bottom:1px solid var(--border);background:#f3f0e6;font-size:11.5px;font-family:var(--font-mono);color:var(--ink-secondary);"></div>
 
       <!-- Results Table -->
       <div class="table-wrap" id="resultsView">
@@ -1243,28 +1278,29 @@
             <tr>
               <th>Rank</th>
               <th>Method</th>
-              <th>Info</th>
-              <th>Actors</th>
+              <th class="col-hide-sm">Impl</th>
+              <th class="col-hide-sm">Paradigm</th>
+              <th class="col-hide-sm">Actors</th>
               <th>IQM (95% CI)</th>
-              <th>Mean</th>
+              <th class="col-hide-sm">Mean</th>
               <th>Train Steps</th>
-              <th>Seeds × Eps</th>
+              <th class="col-hide-sm">Seeds × Eps</th>
             </tr>
           </thead>
           <tbody id="resultsBody">
             <!-- PRERENDER_START -->
-            <tr class="run-row"><td class="col-rank">#1</td><td><span class="method-name">HARL-HASAC-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">5364.6</span><span class="iqm-ci">[4665.8, 5692.3]</span></td><td class="mono-cell">5267.7</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#2</td><td><span class="method-name">MASAC-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">4512.5</span><span class="iqm-ci">[4251.3, 4697.6]</span></td><td class="mono-cell">4495.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#3</td><td><span class="method-name">FACMAC-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">3992.2</span><span class="iqm-ci">[3673.0, 4362.6]</span></td><td class="mono-cell">3787.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#4</td><td><span class="method-name">MB-MASAC-100k</span> <span class="badge">Model-Based</span></td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">3244.7</span><span class="iqm-ci">[2698.9, 3695.7]</span></td><td class="mono-cell">3219.7</td><td class="mono-cell">100k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#5</td><td><span class="method-name">HARL-HAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2928.4</span><span class="iqm-ci">[2183.2, 3481.6]</span></td><td class="mono-cell">2864.6</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#6</td><td><span class="method-name">MATD3-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2213.9</span><span class="iqm-ci">[1730.9, 2741.4]</span></td><td class="mono-cell">2117.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#7</td><td><span class="method-name">MAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2095.5</span><span class="iqm-ci">[1779.5, 2380.5]</span></td><td class="mono-cell">2059.2</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#8</td><td><span class="method-name">HAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2074.1</span><span class="iqm-ci">[1746.7, 2537.5]</span></td><td class="mono-cell">2114.3</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#9</td><td><span class="method-name">IPPO-500k</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">1462.2</span><span class="iqm-ci">[1131.4, 1816.4]</span></td><td class="mono-cell">1389.2</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#10</td><td><span class="method-name">ISAC-150k</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">1377.0</span><span class="iqm-ci">[1089.5, 1780.3]</span></td><td class="mono-cell">1299.6</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#11</td><td><span class="method-name">MAPPO-Shared-500k</span> </td><td>CTDE</td><td>Shared</td><td><span class="iqm-val">968.2</span><span class="iqm-ci">[-153.9, 1840.8]</span></td><td class="mono-cell">911.9</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
-            <tr class="run-row"><td class="col-rank">#12</td><td><span class="method-name">Random-MLP-Baseline</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">3.6</span><span class="iqm-ci">[-3.2, 11.7]</span></td><td class="mono-cell">4.0</td><td class="mono-cell">—</td><td class="mono-cell">2 × 4</td></tr>
+            <tr class="run-row"><td class="col-rank">#1</td><td><span class="method-name">HARL-HASAC-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">PKU-HARL</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">5364.6</span><span class="iqm-ci">[4665.8, 5692.3]</span></td><td class="mono-cell col-hide-sm">5267.7</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#2</td><td><span class="method-name">MASAC-150k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">4512.5</span><span class="iqm-ci">[4251.3, 4697.6]</span></td><td class="mono-cell col-hide-sm">4495.3</td><td class="mono-cell">150k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#3</td><td><span class="method-name">FACMAC-150k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">3992.2</span><span class="iqm-ci">[3673.0, 4362.6]</span></td><td class="mono-cell col-hide-sm">3787.3</td><td class="mono-cell">150k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#4</td><td><span class="method-name">MB-MASAC-100k</span> <span class="badge">Model-Based</span></td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">3244.7</span><span class="iqm-ci">[2698.9, 3695.7]</span></td><td class="mono-cell col-hide-sm">3219.7</td><td class="mono-cell">100k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#5</td><td><span class="method-name">HARL-HAPPO-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">PKU-HARL</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">2928.4</span><span class="iqm-ci">[2183.2, 3481.6]</span></td><td class="mono-cell col-hide-sm">2864.6</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#6</td><td><span class="method-name">MATD3-150k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">2213.9</span><span class="iqm-ci">[1730.9, 2741.4]</span></td><td class="mono-cell col-hide-sm">2117.3</td><td class="mono-cell">150k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#7</td><td><span class="method-name">MAPPO-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">2095.5</span><span class="iqm-ci">[1779.5, 2380.5]</span></td><td class="mono-cell col-hide-sm">2059.2</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#8</td><td><span class="method-name">HAPPO-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">2074.1</span><span class="iqm-ci">[1746.7, 2537.5]</span></td><td class="mono-cell col-hide-sm">2114.3</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#9</td><td><span class="method-name">IPPO-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">DTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">1462.2</span><span class="iqm-ci">[1131.4, 1816.4]</span></td><td class="mono-cell col-hide-sm">1389.2</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#10</td><td><span class="method-name">ISAC-150k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">DTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">1377.0</span><span class="iqm-ci">[1089.5, 1780.3]</span></td><td class="mono-cell col-hide-sm">1299.6</td><td class="mono-cell">150k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#11</td><td><span class="method-name">MAPPO-Shared-500k</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">CTDE</td><td class="col-hide-sm">Shared</td><td><span class="iqm-val">968.2</span><span class="iqm-ci">[-153.9, 1840.8]</span></td><td class="mono-cell col-hide-sm">911.9</td><td class="mono-cell">500k</td><td class="mono-cell col-hide-sm">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#12</td><td><span class="method-name">Random-MLP-Baseline</span> </td><td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">MARLana</td><td class="col-hide-sm">DTDE</td><td class="col-hide-sm">Per-Agent</td><td><span class="iqm-val">3.6</span><span class="iqm-ci">[-3.2, 11.7]</span></td><td class="mono-cell col-hide-sm">4.0</td><td class="mono-cell">—</td><td class="mono-cell col-hide-sm">2 × 4</td></tr>
             <!-- PRERENDER_END -->
           </tbody>
         </table>
@@ -1281,7 +1317,7 @@
               <th>Privileged Obs</th>
               <th>Reward</th>
               <th>Critic</th>
-              <th>Comm</th>
+              <th id="protoCommTh">Comm</th>
               <th>Regime</th>
               <th>Tuning</th>
             </tr>
@@ -1291,27 +1327,84 @@
         <div class="openings-bar" id="openingsBar" style="display: none;"></div>
       </div>
 
-      <!-- Literature Comparison Flow & Benchmark Coverage Map -->
-      <div id="fieldMapView" style="display: none; padding: 20px;">
-        <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-          <div>
-            <div style="font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--ink-primary);">MARL Comparison Graph — Who Benchmarks Against Whom</div>
-            <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Hover any paper to highlight its reported baseline comparisons. Dashed terracotta arrows mark disconnected subfields that rarely compare on identical pinned envs &amp; seeds.</div>
-          </div>
-          <div style="display:flex;gap:14px;font-size:11px;font-family:var(--font-mono);color:var(--ink-muted);">
-            <span><span style="display:inline-block;width:10px;height:10px;background:#326868;vertical-align:middle;margin-right:4px;"></span>Live on MARLana One</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #754d27;background:#f7f6f1;vertical-align:middle;margin-right:4px;"></span>Planned / Audit</span>
-            <span><span style="display:inline-block;width:14px;border-top:1.5px dashed #bf3928;vertical-align:middle;margin-right:4px;"></span>Disconnected Gap</span>
+      <div class="pagination-bar" id="paginationBar" style="display: none;">
+        <span id="paginationInfo"></span>
+        <div class="pagination-actions">
+          <button class="btn-ghost" id="prevPageBtn" type="button">Prev</button>
+          <button class="btn-ghost" id="nextPageBtn" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Two-Column Visual Row -->
+    <section class="visual-row" id="visualRow" style="display: none;" aria-label="Sample Efficiency and Policy Rollout">
+      <!-- Left: Sample Efficiency Chart (auto-hidden when no runs have curves) -->
+      <div class="chart-card" id="chartCard">
+        <div class="card-header">
+          <h3 class="card-title">Sample Efficiency</h3>
+          <div class="legend" id="chartLegend"></div>
+        </div>
+        <div class="chart-box" id="chartBox">
+          <div class="chart-tooltip" id="chartTooltip"></div>
+          <svg id="efficiencySvg" viewBox="0 0 640 265" width="640" height="265" style="display: block; width: 100%; height: auto;"></svg>
+        </div>
+      </div>
+
+      <!-- Right: Policy Rollout Preview -->
+      <div class="rollout-card" id="rolloutCard">
+        <div>
+          <h3 class="rollout-title">Policy Rollout Preview</h3>
+          <div class="rollout-method" id="rolloutMethodLabel">—</div>
+          <div class="rollout-frame" id="rolloutFrame">
+            <div class="rollout-empty">Select any run row to preview its rollout.</div>
           </div>
         </div>
+
+        <div>
+          <div class="meta-grid">
+            <div class="meta-cell">
+              <span class="meta-label">IQM (95% CI)</span>
+              <span class="meta-val" id="metaIqm">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Paradigm / Actors</span>
+              <span class="meta-val" id="metaInfo">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Train Steps</span>
+              <span class="meta-val" id="metaSteps">—</span>
+            </div>
+          </div>
+          <p class="run-notes" id="metaNotes">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Top-Level Field Map (Global MARL Literature Coverage & Comparison Graph) -->
+    <section class="leaderboard-section" id="fieldMapSection" style="margin-top: 28px;" aria-label="MARL Field Map">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <h2 class="toolbar-title">MARL Field Map</h2>
+          <span class="toolbar-meta">Global literature coverage across benchmarks &amp; reported baseline comparisons</span>
+        </div>
+        <div style="display:flex;gap:14px;font-size:11px;font-family:var(--font-mono);color:var(--ink-muted);">
+          <span><span style="display:inline-block;width:10px;height:10px;background:#326868;vertical-align:middle;margin-right:4px;"></span>Live on MARLana One</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #754d27;background:#f7f6f1;vertical-align:middle;margin-right:4px;"></span>Planned / Audit</span>
+          <span><span style="display:inline-block;width:14px;border-top:1.5px dashed #bf3928;vertical-align:middle;margin-right:4px;"></span>Disconnected Gap</span>
+        </div>
+      </div>
+      <div id="fieldMapView" style="padding: 18px 20px;">
+        <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">
+          Arrows <code>A → B</code> indicate paper A directly benchmarks against B. Hover or click any node to highlight its comparisons and links; dashed terracotta arrows mark disconnected subfields rarely compared on identical pinned seeds.
+        </div>
         <div style="border:1px solid var(--border);background:#fbfaf6;padding:10px;overflow-x:auto;">
-          <svg id="fieldMapSvg" viewBox="0 0 960 320" width="100%" height="auto" style="display:block;min-width:720px;"></svg>
+          <svg id="fieldMapSvg" viewBox="0 0 960 320" width="960" height="320" style="display:block;width:100%;height:auto;min-width:720px;"></svg>
         </div>
         <div id="fieldMapInfo" style="margin-top:8px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--ink-secondary);line-height:1.5;">
           Hover or click any node to inspect its venue, benchmarks, comparisons, and paper/code links.
         </div>
 
-        <div style="margin-top:20px;font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Paper × Benchmark Coverage Matrix</div>
+        <div style="margin-top:20px;font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Paper × Benchmark Coverage Matrix <span style="font-family:var(--font-sans);font-size:11.5px;font-weight:400;color:var(--ink-muted);margin-left:6px;">(click any column header to sort)</span></div>
         <div class="table-wrap" style="border:1px solid var(--border);">
           <table>
             <thead>
@@ -1332,57 +1425,6 @@
             </thead>
             <tbody id="fieldMatrixBody"></tbody>
           </table>
-        </div>
-      </div>
-      <div class="pagination-bar" id="paginationBar" style="display: none;">
-        <span id="paginationInfo"></span>
-        <div class="pagination-actions">
-          <button class="btn-ghost" id="prevPageBtn" type="button">Prev</button>
-          <button class="btn-ghost" id="nextPageBtn" type="button">Next</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Two-Column Visual Row -->
-    <section class="visual-row" id="visualRow" style="display: none;" aria-label="Sample Efficiency and Policy Rollout">
-      <!-- Left: Sample Efficiency Chart (auto-hidden when no runs have curves) -->
-      <div class="chart-card" id="chartCard">
-        <div class="card-header">
-          <h3 class="card-title">Sample Efficiency</h3>
-          <div class="legend" id="chartLegend"></div>
-        </div>
-        <div class="chart-box" id="chartBox">
-          <div class="chart-tooltip" id="chartTooltip"></div>
-          <svg id="efficiencySvg" viewBox="0 0 640 265" width="100%" height="auto" style="display: block;"></svg>
-        </div>
-      </div>
-
-      <!-- Right: Policy Rollout Preview -->
-      <div class="rollout-card" id="rolloutCard">
-        <div>
-          <h3 class="rollout-title">Policy Rollout Preview</h3>
-          <div class="rollout-method" id="rolloutMethodLabel">—</div>
-          <div class="rollout-frame" id="rolloutFrame">
-            <div class="rollout-empty">Select Watch on any run.</div>
-          </div>
-        </div>
-
-        <div>
-          <div class="meta-grid">
-            <div class="meta-cell">
-              <span class="meta-label">IQM (95% CI)</span>
-              <span class="meta-val" id="metaIqm">—</span>
-            </div>
-            <div class="meta-cell">
-              <span class="meta-label">Info / Actors</span>
-              <span class="meta-val" id="metaInfo">—</span>
-            </div>
-            <div class="meta-cell">
-              <span class="meta-label">Train Steps</span>
-              <span class="meta-val" id="metaSteps">—</span>
-            </div>
-          </div>
-          <p class="run-notes" id="metaNotes">—</p>
         </div>
       </div>
     </section>
@@ -1454,11 +1496,12 @@
     }
   };
 
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE = 25;
   const MAX_DEFAULT_CURVES = 5;
 
   let DATA = null;
   let ACTIVE_FAMILY = 'all';
+  let ACTIVE_BUDGET = 'all';
   let ACTIVE_INFO = 'all';
   let ACTIVE_TUNING = 'all';
   let ACTIVE_TASK = null;
@@ -1473,6 +1516,8 @@
     liveStatusText: document.getElementById('liveStatusText'),
     familyFilterWrap: document.getElementById('familyFilterWrap'),
     familyFilters: document.getElementById('familyFilters'),
+    budgetFilters: document.getElementById('budgetFilters'),
+    budgetNoticeBar: document.getElementById('budgetNoticeBar'),
     infoFilters: document.getElementById('infoFilters'),
     tuningFilters: document.getElementById('tuningFilters'),
     taskTabs: document.getElementById('taskTabs'),
@@ -1482,6 +1527,7 @@
     paginationInfo: document.getElementById('paginationInfo'),
     prevPageBtn: document.getElementById('prevPageBtn'),
     nextPageBtn: document.getElementById('nextPageBtn'),
+    methodDrawer: document.getElementById('methodDrawer'),
     kitDrawer: document.getElementById('kitDrawer'),
     submitDrawer: document.getElementById('submitDrawer'),
     kitTaskName: document.getElementById('kitTaskName'),
@@ -1508,10 +1554,9 @@
     boardSubtitle: document.getElementById('boardSubtitle'),
     viewResultsBtn: document.getElementById('viewResultsBtn'),
     viewProtocolBtn: document.getElementById('viewProtocolBtn'),
-    viewFieldMapBtn: document.getElementById('viewFieldMapBtn'),
     resultsView: document.getElementById('resultsView'),
     protocolView: document.getElementById('protocolView'),
-    fieldMapView: document.getElementById('fieldMapView'),
+    protoCommTh: document.getElementById('protoCommTh'),
     fieldMapSvg: document.getElementById('fieldMapSvg'),
     fieldMapInfo: document.getElementById('fieldMapInfo'),
     fieldMatrixBody: document.getElementById('fieldMatrixBody'),
@@ -1542,9 +1587,24 @@
   }
 
   function fmtSteps(n) {
-    if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+    if (!n || n <= 0) return '—';
+    if (n >= 1e6) {
+      const v = n / 1e6;
+      return (Number.isInteger(v) ? v : v.toFixed(1)) + 'M';
+    }
     if (n >= 1e3) return (n / 1e3).toFixed(0) + 'k';
     return String(n);
+  }
+
+  function fmtImpl(r) {
+    const link = String(r.code_link || '');
+    if (link.includes('run_harl.py') || link.toLowerCase().includes('pku-marl/harl')) return 'PKU-HARL';
+    if (link.startsWith('examples/')) return 'MARLana';
+    if (link.includes('github.com/')) {
+      const parts = link.split('github.com/')[1]?.split('/').filter(Boolean) || [];
+      if (parts.length >= 2) return parts[1];
+    }
+    return 'Community';
   }
 
   function flashCopied(btn, originalText) {
@@ -1563,6 +1623,15 @@
   function getActiveRows() {
     if (!DATA || !DATA.leaderboard || !ACTIVE_TASK) return [];
     let rows = DATA.leaderboard[ACTIVE_TASK] || [];
+    if (ACTIVE_BUDGET !== 'all') {
+      rows = rows.filter((r) => {
+        const s = Number(r.declared_training_steps || 0);
+        if (ACTIVE_BUDGET === '150k') return s > 0 && s <= 150000;
+        if (ACTIVE_BUDGET === '500k') return s > 0 && s <= 500000;
+        if (ACTIVE_BUDGET === '1m') return s >= 1000000;
+        return true;
+      });
+    }
     if (ACTIVE_INFO !== 'all') {
       rows = rows.filter((r) => r.info_class === ACTIVE_INFO);
     }
@@ -1573,7 +1642,8 @@
       const q = SEARCH_QUERY.toLowerCase();
       rows = rows.filter((r) =>
         (r.method_name || '').toLowerCase().includes(q) ||
-        (r.notes || '').toLowerCase().includes(q)
+        (r.notes || '').toLowerCase().includes(q) ||
+        fmtImpl(r).toLowerCase().includes(q)
       );
     }
     return rows;
@@ -1671,6 +1741,15 @@
       els.familyFilterWrap.style.display = 'none';
     }
 
+    els.budgetFilters.innerHTML = [
+      ['all', 'All'],
+      ['150k', '≤150k'],
+      ['500k', '≤500k'],
+      ['1m', '≥1M']
+    ].map(([val, label]) => `
+      <button class="chip ${val === ACTIVE_BUDGET ? 'active' : ''}" data-budget="${val}" type="button">${label}</button>
+    `).join('');
+
     els.infoFilters.innerHTML = ['all', 'CTDE', 'DTDE'].map((cls) => `
       <button class="chip ${cls === ACTIVE_INFO ? 'active' : ''}" data-info="${cls}" type="button" title="${cls === 'DTDE' ? 'Decentralized Training, Decentralized Execution (Independent Learning)' : cls === 'CTDE' ? 'Centralized Training, Decentralized Execution' : 'All paradigms'}">${cls === 'all' ? 'All' : cls}</button>
     `).join('');
@@ -1707,6 +1786,25 @@
     }
 
     const rows = getActiveRows();
+    // Mixed-budget / low-budget regime notice
+    if (els.budgetNoticeBar) {
+      const nonzeroSteps = [...new Set(rows.map((r) => Number(r.declared_training_steps || 0)).filter((s) => s > 0))];
+      const maxStep = nonzeroSteps.length ? Math.max(...nonzeroSteps) : 0;
+      if (ACTIVE_BUDGET === 'all' && nonzeroSteps.length > 1) {
+        const regimeLabel = maxStep <= 500000 ? 'Low-budget track (≤500k steps)' : 'Mixed step budgets';
+        els.budgetNoticeBar.style.display = 'block';
+        els.budgetNoticeBar.innerHTML =
+          `<strong>${regimeLabel}:</strong> Ranks below span ${nonzeroSteps.length} different training step budgets. ` +
+          `Filter by <strong>Budget</strong> (≤150k / ≤500k / ≥1M) or check the Sample Efficiency curve for apples-to-apples comparisons.`;
+      } else if (ACTIVE_BUDGET !== 'all') {
+        const lbl = ACTIVE_BUDGET === '150k' ? '≤150k steps' : ACTIVE_BUDGET === '500k' ? '≤500k steps' : '≥1M steps';
+        els.budgetNoticeBar.style.display = 'block';
+        els.budgetNoticeBar.innerHTML = `<strong>Fixed-budget ranking (${lbl}):</strong> Ranks recomputed strictly within this step tier.`;
+      } else {
+        els.budgetNoticeBar.style.display = 'none';
+      }
+    }
+
     const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
     if (CURRENT_PAGE >= totalPages) CURRENT_PAGE = totalPages - 1;
     if (CURRENT_PAGE < 0) CURRENT_PAGE = 0;
@@ -1791,7 +1889,8 @@
         </tr>`;
     }
 
-    els.resultsBody.innerHTML = pageRows.map((r) => {
+    els.resultsBody.innerHTML = pageRows.map((r, idx) => {
+      const displayRank = startIdx + idx + 1;
       const badges = [];
       if (r.is_recurrent) badges.push('RNN');
       if (r.model_based) badges.push('Model-Based');
@@ -1801,39 +1900,44 @@
 
       const mainRow = `
         <tr class="run-row ${isSelected ? 'selected' : ''}" data-select-run="${esc(r.run_id)}">
-          <td class="col-rank">#${r.rank}</td>
+          <td class="col-rank">#${displayRank}</td>
           <td>
             <span class="row-caret">${isExpanded ? '▾' : '▸'}</span>
             <span class="method-name">${esc(r.method_name)}</span>
             ${badges.map((b) => `<span class="badge">${b}</span>`).join('')}
           </td>
-          <td>${esc(r.info_class)}</td>
-          <td>${r.parameter_sharing ? 'Shared' : 'Per-Agent'}</td>
+          <td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">${esc(fmtImpl(r))}</td>
+          <td class="col-hide-sm">${esc(r.info_class)}</td>
+          <td class="col-hide-sm">${r.parameter_sharing ? 'Shared' : 'Per-Agent'}</td>
           <td><span class="iqm-val">${r.iqm.toFixed(1)}</span><span class="iqm-ci">[${r.iqm_ci_low.toFixed(1)}, ${r.iqm_ci_high.toFixed(1)}]</span></td>
-          <td class="mono-cell">${r.mean.toFixed(1)}</td>
+          <td class="mono-cell col-hide-sm">${r.mean.toFixed(1)}</td>
           <td class="mono-cell">${fmtSteps(r.declared_training_steps)}</td>
-          <td class="mono-cell">${r.num_copies} × ${r.episodes_per_copy}</td>
+          <td class="mono-cell col-hide-sm">${r.num_copies} × ${r.episodes_per_copy}</td>
         </tr>`;
-      return isExpanded ? mainRow + renderDetailRow(r, 8) : mainRow;
+      return isExpanded ? mainRow + renderDetailRow(r, 9) : mainRow;
     }).join('');
 
-    // Easy-to-scan Protocol & Gaps table (clickable rows + inline hyperparameter dropdown)
-    els.protocolBody.innerHTML = pageRows.map((r) => {
+    // Easy-to-scan Protocol & Gaps table (hide Comm column when all runs are 'none')
+    const hasComm = rows.some((r) => r.communication && r.communication !== 'none');
+    if (els.protoCommTh) els.protoCommTh.style.display = hasComm ? '' : 'none';
+    const protoCols = hasComm ? 9 : 8;
+    els.protocolBody.innerHTML = pageRows.map((r, idx) => {
+      const displayRank = startIdx + idx + 1;
       const isSelected = r.run_id === SELECTED_RUN_ID;
       const isExpanded = r.run_id === EXPANDED_RUN_ID;
       const mainRow = `
         <tr class="run-row ${isSelected ? 'selected' : ''}" data-select-run="${esc(r.run_id)}">
-          <td class="col-rank">#${r.rank}</td>
+          <td class="col-rank">#${displayRank}</td>
           <td><span class="row-caret">${isExpanded ? '▾' : '▸'}</span><span class="method-name">${esc(r.method_name)}</span></td>
           <td class="mono-cell"><strong>${r.iqm.toFixed(1)}</strong></td>
           <td>${renderProtoTag('privileged_obs', r.privileged_obs)}</td>
           <td>${renderProtoTag('privileged_reward', r.privileged_reward)}</td>
           <td>${renderProtoTag('critic_type', r.critic_type)}</td>
-          <td>${renderProtoTag('communication', r.communication)}</td>
+          ${hasComm ? `<td>${renderProtoTag('communication', r.communication)}</td>` : ''}
           <td>${renderProtoTag('regime', r.regime)}</td>
           <td>${renderProtoTag('tuning_mode', r.tuning_mode)}</td>
         </tr>`;
-      return isExpanded ? mainRow + renderDetailRow(r, 9) : mainRow;
+      return isExpanded ? mainRow + renderDetailRow(r, protoCols) : mainRow;
     }).join('');
 
     const gaps = [];
@@ -2042,6 +2146,14 @@
     renderAll();
   });
 
+  els.budgetFilters.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-budget]');
+    if (!btn) return;
+    ACTIVE_BUDGET = btn.dataset.budget;
+    CURRENT_PAGE = 0;
+    renderAll();
+  });
+
   els.infoFilters.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-info]');
     if (!btn) return;
@@ -2118,11 +2230,20 @@
   });
 
   // Drawers
+  document.getElementById('toggleMethodBtn').addEventListener('click', () => {
+    els.kitDrawer.classList.remove('open');
+    els.submitDrawer.classList.remove('open');
+    els.methodDrawer.classList.toggle('open');
+  });
+  document.getElementById('closeMethodBtn').addEventListener('click', () => els.methodDrawer.classList.remove('open'));
+
   document.getElementById('toggleKitBtn').addEventListener('click', () => {
+    els.methodDrawer.classList.remove('open');
     els.submitDrawer.classList.remove('open');
     els.kitDrawer.classList.toggle('open');
   });
   document.getElementById('getTaskCodeBtn').addEventListener('click', () => {
+    els.methodDrawer.classList.remove('open');
     els.submitDrawer.classList.remove('open');
     els.kitDrawer.classList.add('open');
     els.kitDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2130,6 +2251,7 @@
   document.getElementById('closeKitBtn').addEventListener('click', () => els.kitDrawer.classList.remove('open'));
 
   document.getElementById('toggleSubmitBtn').addEventListener('click', () => {
+    els.methodDrawer.classList.remove('open');
     els.kitDrawer.classList.remove('open');
     els.submitDrawer.classList.toggle('open');
   });
@@ -2478,15 +2600,14 @@
   function setActiveView(view) {
     els.viewResultsBtn.classList.toggle('active', view === 'results');
     els.viewProtocolBtn.classList.toggle('active', view === 'protocol');
-    els.viewFieldMapBtn.classList.toggle('active', view === 'fieldmap');
     els.resultsView.style.display = view === 'results' ? 'block' : 'none';
     els.protocolView.style.display = view === 'protocol' ? 'block' : 'none';
-    els.fieldMapView.style.display = view === 'fieldmap' ? 'block' : 'none';
-    if (view === 'fieldmap') renderFieldMap();
   }
   els.viewResultsBtn.addEventListener('click', () => setActiveView('results'));
   els.viewProtocolBtn.addEventListener('click', () => setActiveView('protocol'));
-  els.viewFieldMapBtn.addEventListener('click', () => setActiveView('fieldmap'));
+
+  // Always render the global top-level Field Map on load
+  renderFieldMap();
 
   // Init
   async function init() {

@@ -137,16 +137,24 @@ def _prerender_index_html(payload: dict[str, Any], index_path: Path) -> None:
             badges.append('<span class="badge">Model-Based</span>')
         if r.get("track") == "track2":
             badges.append('<span class="badge">Verified</span>')
+        link = str(r.get("code_link") or "")
+        if "run_harl.py" in link or "pku-marl/harl" in link.lower():
+            impl = "PKU-HARL"
+        elif link.startswith("examples/"):
+            impl = "MARLana"
+        else:
+            impl = "Community"
         rendered_rows.append(
             f'<tr class="run-row">'
             f'<td class="col-rank">#{r["rank"]}</td>'
             f'<td><span class="method-name">{_html.escape(str(r["method_name"]))}</span> {" ".join(badges)}</td>'
-            f'<td>{_html.escape(str(r["info_class"]))}</td>'
-            f'<td>{"Shared" if r.get("parameter_sharing") else "Per-Agent"}</td>'
+            f'<td class="mono-cell col-hide-sm" style="font-size:11.5px;color:var(--ink-muted);">{_html.escape(impl)}</td>'
+            f'<td class="col-hide-sm">{_html.escape(str(r["info_class"]))}</td>'
+            f'<td class="col-hide-sm">{"Shared" if r.get("parameter_sharing") else "Per-Agent"}</td>'
             f'<td><span class="iqm-val">{r["iqm"]:.1f}</span><span class="iqm-ci">[{r["iqm_ci_low"]:.1f}, {r["iqm_ci_high"]:.1f}]</span></td>'
-            f'<td class="mono-cell">{r["mean"]:.1f}</td>'
+            f'<td class="mono-cell col-hide-sm">{r["mean"]:.1f}</td>'
             f'<td class="mono-cell">{_fmt_steps(int(r.get("declared_training_steps") or 0))}</td>'
-            f'<td class="mono-cell">{r["num_copies"]} × {r["episodes_per_copy"]}</td>'
+            f'<td class="mono-cell col-hide-sm">{r["num_copies"]} × {r["episodes_per_copy"]}</td>'
             f"</tr>"
         )
     inner = "\n            ".join(rendered_rows) if rendered_rows else (
