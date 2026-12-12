@@ -110,7 +110,7 @@ def evaluate_policy(
 
             for seed in eval_seeds:
                 obs, _ = env.reset(seed=seed)
-                team.reset()
+                team.reset(seed=seed)
                 ep_ret = 0.0
                 ep_len = 0
 

@@ -96,3 +96,63 @@ def test_rejects_nan_actions(tmp_path: Path) -> None:
             num_episodes=1,
             max_episode_steps=5,
         )
+
+
+class _LSTMNoiseMaskPolicy(nn.Module):
+    """Tests LSTM (h_in/c_in -> h_out/c_out), seeded noise, and avail_actions mask."""
+
+    def __init__(self, obs_dim: int = 12, act_dim: int = 3, hidden: int = 8) -> None:
+        super().__init__()
+        self.fc = nn.Linear(obs_dim + hidden, hidden)
+        self.out = nn.Linear(hidden, act_dim)
+
+    def forward(
+        self,
+        obs: torch.Tensor,
+        h_in: torch.Tensor,
+        c_in: torch.Tensor,
+        noise: torch.Tensor,
+        avail_actions: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        h_out = torch.tanh(self.fc(torch.cat([obs, h_in], dim=-1)))
+        c_out = c_in * 0.5 + h_out * 0.5
+        raw = torch.tanh(self.out(h_out) + 0.05 * noise)
+        action = raw * avail_actions
+        return action, h_out, c_out
+
+
+def test_lstm_noise_and_action_mask_onnx_contract(tmp_path: Path) -> None:
+    onnx_path = tmp_path / "policy.onnx"
+    model = _LSTMNoiseMaskPolicy().eval()
+    torch.onnx.export(
+        model,
+        (
+            torch.zeros(1, 12, dtype=torch.float32),
+            torch.zeros(1, 8, dtype=torch.float32),
+            torch.zeros(1, 8, dtype=torch.float32),
+            torch.zeros(1, 3, dtype=torch.float32),
+            torch.ones(1, 3, dtype=torch.float32),
+        ),
+        str(onnx_path),
+        input_names=["obs", "h_in", "c_in", "noise", "avail_actions"],
+        output_names=["action", "h_out", "c_out"],
+        opset_version=17,
+        dynamo=False,
+    )
+    res1 = evaluate_policy(
+        onnx_path,
+        task_id="halfcheetah-2x3",
+        use_public_seeds=True,
+        num_episodes=2,
+        max_episode_steps=5,
+    )
+    res2 = evaluate_policy(
+        onnx_path,
+        task_id="halfcheetah-2x3",
+        use_public_seeds=True,
+        num_episodes=2,
+        max_episode_steps=5,
+    )
+    assert res1.copies[0].is_recurrent is True
+    # Deterministic seeded noise must yield identical IQM across repeated runs
+    assert res1.summary.iqm == res2.summary.iqm

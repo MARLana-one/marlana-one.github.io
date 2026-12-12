@@ -32,9 +32,12 @@ class AgentModelSpec:
     obs_input_name: str
     obs_rank: int
     obs_dim: int
+    obs_shape: tuple[int, ...]
     action_output_name: str
     action_dim: int
     agent_id_input: tuple[str, str, tuple[int, ...]] | None = None
+    noise_input: tuple[str, tuple[int, ...]] | None = None
+    avail_actions_input: tuple[str, tuple[int, ...]] | None = None
     # List of (in_name, out_name, concrete_shape)
     state_pairs: list[tuple[str, str, tuple[int, ...]]] = field(default_factory=list)
 
@@ -136,15 +139,23 @@ def _validate_onnx_file(
             f"{path.name}: '{obs_name}' must be float32 (tensor(float)), got {obs_inp.type}"
         )
     obs_shape = _resolve_shape(obs_inp.shape)
-    if len(obs_shape) not in (1, 2):
+    if len(obs_shape) not in (1, 2, 3, 4):
         raise PolicyValidationError(
-            f"{path.name}: '{obs_name}' must have rank 1 or 2, got shape {obs_inp.shape}"
+            f"{path.name}: '{obs_name}' must have rank 1..4, got shape {obs_inp.shape}"
         )
-    obs_dim = obs_shape[-1]
-    if obs_dim != expected_obs_dim:
-        raise PolicyValidationError(
-            f"{path.name}: '{obs_name}' last dim is {obs_dim}, expected {expected_obs_dim}"
-        )
+    if len(obs_shape) in (1, 2):
+        obs_dim = obs_shape[-1]
+        if obs_dim != expected_obs_dim:
+            raise PolicyValidationError(
+                f"{path.name}: '{obs_name}' last dim is {obs_dim}, expected {expected_obs_dim}"
+            )
+    else:
+        # 3D/4D image or grid observation for CNN encoders
+        obs_dim = int(np.prod(obs_shape[1:] if len(obs_shape) == 4 else obs_shape))
+        if expected_obs_dim > 0 and obs_dim != expected_obs_dim:
+            raise PolicyValidationError(
+                f"{path.name}: '{obs_name}' flattened dim is {obs_dim}, expected {expected_obs_dim}"
+            )
 
     # 2. Locate action output: prefer 'action'.
     if "action" in outputs:
@@ -195,24 +206,56 @@ def _validate_onnx_file(
         # Shared policy without agent_id is allowed (purely symmetric/blind policy).
         pass
 
-    # 4. Optional recurrent hidden states: 'hidden_in'/'hidden_out' or 'state_in_k'/'state_out_k'.
+    # 4. Optional seeded noise input (for stochastic diffusion / flow / SAC policies)
+    noise_spec: tuple[str, tuple[int, ...]] | None = None
+    if "noise" in inputs:
+        n_inp = inputs["noise"]
+        if n_inp.type != "tensor(float)":
+            raise PolicyValidationError(
+                f"{path.name}: 'noise' must be float32 (tensor(float)), got {n_inp.type}"
+            )
+        noise_spec = ("noise", _resolve_shape(n_inp.shape))
+
+    # 5. Optional action-mask input (for discrete action-masked tasks like SMAX / SMACv2)
+    avail_spec: tuple[str, tuple[int, ...]] | None = None
+    if "avail_actions" in inputs:
+        av_inp = inputs["avail_actions"]
+        if av_inp.type != "tensor(float)":
+            raise PolicyValidationError(
+                f"{path.name}: 'avail_actions' must be float32, got {av_inp.type}"
+            )
+        av_shape = _resolve_shape(av_inp.shape)
+        if av_shape[-1] != expected_action_dim:
+            raise PolicyValidationError(
+                f"{path.name}: 'avail_actions' last dim is {av_shape[-1]}, expected {expected_action_dim}"
+            )
+        avail_spec = ("avail_actions", av_shape)
+
+    # 6. Optional stateful / recurrent tensors:
+    #    'hidden_in'/'hidden_out', 'h_in'/'h_out', 'c_in'/'c_out', or 'state_in_*'/'state_out_*'.
     state_pairs: list[tuple[str, str, tuple[int, ...]]] = []
-    consumed_inputs = {obs_name} | ({"agent_id"} if agent_id_spec else set())
+    consumed_inputs = (
+        {obs_name}
+        | ({"agent_id"} if agent_id_spec else set())
+        | ({"noise"} if noise_spec else set())
+        | ({"avail_actions"} if avail_spec else set())
+    )
     consumed_outputs = {action_name}
 
-    if "hidden_in" in inputs:
-        if "hidden_out" not in outputs:
-            raise PolicyValidationError(
-                f"{path.name}: 'hidden_in' input requires matching 'hidden_out' output"
-            )
-        h_inp = inputs["hidden_in"]
-        if h_inp.type != "tensor(float)":
-            raise PolicyValidationError(
-                f"{path.name}: 'hidden_in' must be float32, got {h_inp.type}"
-            )
-        state_pairs.append(("hidden_in", "hidden_out", _resolve_shape(h_inp.shape)))
-        consumed_inputs.add("hidden_in")
-        consumed_outputs.add("hidden_out")
+    for in_key, out_key in (("hidden_in", "hidden_out"), ("h_in", "h_out"), ("c_in", "c_out")):
+        if in_key in inputs:
+            if out_key not in outputs:
+                raise PolicyValidationError(
+                    f"{path.name}: '{in_key}' input requires matching '{out_key}' output"
+                )
+            h_inp = inputs[in_key]
+            if h_inp.type != "tensor(float)":
+                raise PolicyValidationError(
+                    f"{path.name}: '{in_key}' must be float32, got {h_inp.type}"
+                )
+            state_pairs.append((in_key, out_key, _resolve_shape(h_inp.shape)))
+            consumed_inputs.add(in_key)
+            consumed_outputs.add(out_key)
 
     for name in sorted(inputs):
         if name.startswith("state_in_"):
@@ -235,7 +278,7 @@ def _validate_onnx_file(
     if extra_inputs:
         raise PolicyValidationError(
             f"{path.name}: unrecognized ONNX inputs: {sorted(extra_inputs)}. "
-            "Allowed: obs/local_obs, agent_id, hidden_in, state_in_*"
+            "Allowed: obs/local_obs, agent_id, noise, avail_actions, hidden_in, h_in, c_in, state_in_*"
         )
 
     spec = AgentModelSpec(
@@ -245,9 +288,12 @@ def _validate_onnx_file(
         obs_input_name=obs_name,
         obs_rank=len(obs_shape),
         obs_dim=obs_dim,
+        obs_shape=obs_shape,
         action_output_name=action_name,
         action_dim=act_dim,
         agent_id_input=agent_id_spec,
+        noise_input=noise_spec,
+        avail_actions_input=avail_spec,
         state_pairs=state_pairs,
     )
     return session, spec
@@ -270,6 +316,7 @@ class ONNXPolicyTeam:
         self.is_shared = is_shared
         self.copy_name = copy_name
         self._states: dict[str, dict[str, np.ndarray]] = {}
+        self._rng: np.random.Generator = np.random.default_rng(0)
         self.reset()
 
     @property
@@ -280,8 +327,9 @@ class ONNXPolicyTeam:
     def file_hashes(self) -> dict[str, str]:
         return {k: v.sha256 for k, v in self.specs.items()}
 
-    def reset(self) -> None:
-        """Zero-initialize recurrent hidden states at episode start."""
+    def reset(self, seed: int = 0) -> None:
+        """Zero-initialize recurrent hidden states and deterministic noise RNG at episode start."""
+        self._rng = np.random.default_rng(int(seed))
         self._states = {}
         for agent in self.task.agents:
             spec = self.specs[agent]
@@ -290,23 +338,32 @@ class ONNXPolicyTeam:
                 for in_name, _, shape in spec.state_pairs
             }
 
-    def _build_feed(self, agent: str, agent_idx: int, obs: np.ndarray) -> dict[str, np.ndarray]:
+    def _build_feed(
+        self,
+        agent: str,
+        agent_idx: int,
+        obs: np.ndarray,
+        avail_actions: np.ndarray | None = None,
+    ) -> dict[str, np.ndarray]:
         spec = self.specs[agent]
-        obs_vec = np.asarray(obs, dtype=np.float32).reshape(-1)
-        if obs_vec.shape[0] < spec.obs_dim:
-            padded = np.zeros(spec.obs_dim, dtype=np.float32)
-            padded[: obs_vec.shape[0]] = obs_vec
-            obs_vec = padded
-        elif obs_vec.shape[0] > spec.obs_dim:
-            raise PolicyValidationError(
-                f"Observation dim {obs_vec.shape[0]} exceeds policy input dim {spec.obs_dim}"
-            )
-
-        feed: dict[str, np.ndarray] = {
-            spec.obs_input_name: obs_vec.reshape(1, spec.obs_dim)
-            if spec.obs_rank == 2
-            else obs_vec
-        }
+        if spec.obs_rank in (3, 4):
+            obs_arr = np.asarray(obs, dtype=np.float32).reshape(spec.obs_shape)
+            feed: dict[str, np.ndarray] = {spec.obs_input_name: obs_arr}
+        else:
+            obs_vec = np.asarray(obs, dtype=np.float32).reshape(-1)
+            if obs_vec.shape[0] < spec.obs_dim:
+                padded = np.zeros(spec.obs_dim, dtype=np.float32)
+                padded[: obs_vec.shape[0]] = obs_vec
+                obs_vec = padded
+            elif obs_vec.shape[0] > spec.obs_dim:
+                raise PolicyValidationError(
+                    f"Observation dim {obs_vec.shape[0]} exceeds policy input dim {spec.obs_dim}"
+                )
+            feed = {
+                spec.obs_input_name: obs_vec.reshape(1, spec.obs_dim)
+                if spec.obs_rank == 2
+                else obs_vec
+            }
 
         if spec.agent_id_input is not None:
             aid_name, aid_type, aid_shape = spec.agent_id_input
@@ -319,13 +376,27 @@ class ONNXPolicyTeam:
                 one_hot[agent_idx] = 1.0
                 feed[aid_name] = one_hot.reshape(aid_shape)
 
+        if spec.noise_input is not None:
+            n_name, n_shape = spec.noise_input
+            feed[n_name] = self._rng.standard_normal(n_shape).astype(np.float32)
+
+        if spec.avail_actions_input is not None:
+            av_name, av_shape = spec.avail_actions_input
+            if avail_actions is not None:
+                av_arr = np.asarray(avail_actions, dtype=np.float32).reshape(av_shape)
+            else:
+                av_arr = np.ones(av_shape, dtype=np.float32)
+            feed[av_name] = av_arr
+
         for in_name, _, _ in spec.state_pairs:
             feed[in_name] = self._states[agent][in_name]
 
         return feed
 
     def act(
-        self, obs: dict[str, np.ndarray]
+        self,
+        obs: dict[str, np.ndarray],
+        avail_actions: dict[str, np.ndarray] | None = None,
     ) -> tuple[dict[str, np.ndarray], float]:
         """Compute actions for all agents and return (actions, max_agent_ms)."""
         actions: dict[str, np.ndarray] = {}
@@ -334,7 +405,8 @@ class ONNXPolicyTeam:
         for idx, agent in enumerate(self.task.agents):
             spec = self.specs[agent]
             session = self.sessions[agent]
-            feed = self._build_feed(agent, idx, obs[agent])
+            av = avail_actions.get(agent) if avail_actions is not None else None
+            feed = self._build_feed(agent, idx, obs[agent], avail_actions=av)
             output_names = [spec.action_output_name] + [
                 out_name for _, out_name, _ in spec.state_pairs
             ]

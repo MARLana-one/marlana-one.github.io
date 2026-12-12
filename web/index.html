@@ -1113,7 +1113,8 @@
               <div><span class="spec-label">Max Episode Steps</span><span class="spec-val" id="kitSpecSteps">—</span></div>
               <div><span class="spec-label">Obs / Action Dims</span><span class="spec-val" id="kitSpecDims">—</span></div>
               <div><span class="spec-label">Global State Dim</span><span class="spec-val" id="kitSpecState">—</span></div>
-              <div><span class="spec-label">ONNX Contract (MLP &amp; RNN)</span><span class="spec-val" style="font-size:11.5px;"><code>obs</code> → <code>action</code>; optional <code>h_in</code>/<code>h_out</code> (or <code>state_in</code>/<code>state_out</code>) auto-carried across steps &amp; zero-reset per episode</span></div>
+              <div><span class="spec-label">ONNX Contract (Supported)</span><span class="spec-val" style="font-size:11.5px;"><strong>MLP · GRU · LSTM · Transformer · Diffusion/Flow · CNN</strong> — <code>obs</code> → <code>action</code>; optional <code>h_in</code>/<code>h_out</code>, <code>c_in</code>/<code>c_out</code>, <code>state_in_*</code>/<code>state_out_*</code>, seeded <code>noise</code>, and <code>avail_actions</code> mask</span></div>
+              <div><span class="spec-label">Coming Soon</span><span class="spec-val" style="font-size:11.5px;color:var(--ink-muted);">CTCE joint-policy contract (<code>joint_policy.onnx</code>) &amp; inter-agent communication channels (<code>comm_in</code>/<code>comm_out</code>)</span></div>
             </div>
           </div>
           <div>
@@ -1227,6 +1228,7 @@
           <div class="view-switch" role="tablist" aria-label="Leaderboard View">
             <button class="view-btn active" id="viewResultsBtn" type="button">Results</button>
             <button class="view-btn" id="viewProtocolBtn" type="button">Protocol &amp; Gaps</button>
+            <button class="view-btn" id="viewFieldMapBtn" type="button">Field Map</button>
           </div>
           <button class="btn-ghost" id="getTaskCodeBtn" type="button">Get Task Code</button>
           <button class="btn-ghost" id="copyLatexBtn" type="button">Copy LaTeX</button>
@@ -1287,6 +1289,49 @@
           <tbody id="protocolBody"></tbody>
         </table>
         <div class="openings-bar" id="openingsBar" style="display: none;"></div>
+      </div>
+
+      <!-- Literature Comparison Flow & Benchmark Coverage Map -->
+      <div id="fieldMapView" style="display: none; padding: 20px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--ink-primary);">MARL Comparison Graph — Who Benchmarks Against Whom</div>
+            <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">Hover any paper to highlight its reported baseline comparisons. Dashed terracotta arrows mark disconnected subfields that rarely compare on identical pinned envs &amp; seeds.</div>
+          </div>
+          <div style="display:flex;gap:14px;font-size:11px;font-family:var(--font-mono);color:var(--ink-muted);">
+            <span><span style="display:inline-block;width:10px;height:10px;background:#326868;vertical-align:middle;margin-right:4px;"></span>Live on MARLana One</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #754d27;background:#f7f6f1;vertical-align:middle;margin-right:4px;"></span>Planned / Audit</span>
+            <span><span style="display:inline-block;width:14px;border-top:1.5px dashed #bf3928;vertical-align:middle;margin-right:4px;"></span>Disconnected Gap</span>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border);background:#fbfaf6;padding:10px;overflow-x:auto;">
+          <svg id="fieldMapSvg" viewBox="0 0 960 320" width="100%" height="auto" style="display:block;min-width:720px;"></svg>
+        </div>
+        <div id="fieldMapInfo" style="margin-top:8px;padding:8px 12px;border:1px solid var(--border);background:var(--surface);font-family:var(--font-mono);font-size:11.5px;color:var(--ink-secondary);">
+          Hover a node to inspect its venue, benchmarks, execution paradigm, and direct comparisons.
+        </div>
+
+        <div style="margin-top:20px;font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Paper × Benchmark Coverage Matrix</div>
+        <div class="table-wrap" style="border:1px solid var(--border);">
+          <table>
+            <thead>
+              <tr>
+                <th>Method / Paper</th>
+                <th>Venue</th>
+                <th>Type</th>
+                <th>Exec</th>
+                <th style="text-align:center;">MaMuJoCo</th>
+                <th style="text-align:center;">MPE</th>
+                <th style="text-align:center;">VMAS</th>
+                <th style="text-align:center;">LBF</th>
+                <th style="text-align:center;">SMAC/SMAX</th>
+                <th style="text-align:center;">Bi-Dex</th>
+                <th>MARLana One</th>
+              </tr>
+            </thead>
+            <tbody id="fieldMatrixBody"></tbody>
+          </table>
+        </div>
       </div>
       <div class="pagination-bar" id="paginationBar" style="display: none;">
         <span id="paginationInfo"></span>
@@ -1462,8 +1507,13 @@
     boardSubtitle: document.getElementById('boardSubtitle'),
     viewResultsBtn: document.getElementById('viewResultsBtn'),
     viewProtocolBtn: document.getElementById('viewProtocolBtn'),
+    viewFieldMapBtn: document.getElementById('viewFieldMapBtn'),
     resultsView: document.getElementById('resultsView'),
     protocolView: document.getElementById('protocolView'),
+    fieldMapView: document.getElementById('fieldMapView'),
+    fieldMapSvg: document.getElementById('fieldMapSvg'),
+    fieldMapInfo: document.getElementById('fieldMapInfo'),
+    fieldMatrixBody: document.getElementById('fieldMatrixBody'),
     resultsBody: document.getElementById('resultsBody'),
     protocolBody: document.getElementById('protocolBody'),
     openingsBar: document.getElementById('openingsBar'),
@@ -2161,20 +2211,201 @@
     URL.revokeObjectURL(url);
   });
 
-  // View switch
-  els.viewResultsBtn.addEventListener('click', () => {
-    els.viewResultsBtn.classList.add('active');
-    els.viewProtocolBtn.classList.remove('active');
-    els.resultsView.style.display = 'block';
-    els.protocolView.style.display = 'none';
-  });
+  // Literature Comparison Graph + Benchmark Matrix
+  const FIELD_PAPERS = [
+    // Model-Free On-Policy
+    { id: 'IPPO', label: 'IPPO', venue: 'arXiv 2020', type: 'Model-Free On-Policy', exec: 'DTDE', live: true, x: 95, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Live' },
+    { id: 'MAPPO', label: 'MAPPO', venue: 'NeurIPS 2022', type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 1 }, status: 'Live' },
+    { id: 'HAPPO', label: 'HAPPO', venue: 'ICLR 2022', type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 146, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'Live (HARL)' },
+    { id: 'HyperMARL', label: 'HyperMARL', venue: 'NeurIPS 2025', type: 'Hypernetwork CTDE', exec: 'CTDE', live: false, x: 95, y: 214, benchmarks: { mamujoco: 0, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Planned' },
+    { id: 'Kaleidoscope', label: 'Kaleidoscope', venue: 'NeurIPS 2024', type: 'Masked-Param CTDE', exec: 'CTDE', live: false, x: 215, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'Planned' },
+    // Model-Free Off-Policy
+    { id: 'QMIX', label: 'QMIX / VDN', venue: 'ICML 2018', type: 'Value Decomp', exec: 'CTDE', live: true, x: 375, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 1, smac: 1, bidex: 0 }, status: 'Live (LBF)' },
+    { id: 'FACMAC', label: 'FACMAC', venue: 'NeurIPS 2021', type: 'Value-Mixed Off-Pol', exec: 'CTDE', live: true, x: 375, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
+    { id: 'MATD3', label: 'MATD3', venue: 'IJCAI 2019', type: 'Off-Policy Det.', exec: 'CTDE', live: true, x: 375, y: 214, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
+    { id: 'HASAC', label: 'HASAC', venue: 'ICLR 2024', type: 'Off-Policy MaxEnt', exec: 'CTDE', live: true, x: 495, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'Live (HARL)' },
+    // Model-Based World Models
+    { id: 'MAMBA', label: 'MAMBA', venue: 'NeurIPS 2022', type: 'Model-Based RSSM', exec: 'Comm', live: false, x: 645, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTCE/Comm (Soon)' },
+    { id: 'MARIE', label: 'MARIE', venue: 'ICLR 2025', type: 'Model-Based Transf.', exec: 'CTDE*', live: false, x: 645, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTDE-Audit' },
+    { id: 'DIMA', label: 'DIMA', venue: 'NeurIPS 2025', type: 'Model-Based Diff.', exec: 'CTDE*', live: false, x: 645, y: 214, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'CTDE-Audit' },
+    { id: 'MB-MASAC', label: 'MB-MASAC', venue: 'MARLana 2026', type: 'Model-Based MBPO', exec: 'CTDE', live: true, x: 645, y: 274, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live' },
+    // Diffusion / Flow & Centralized
+    { id: 'MAT', label: 'MAT / CMAT', venue: 'NeurIPS 22 / 25', type: 'Seq. Transformer', exec: 'CTCE', live: false, x: 845, y: 78, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'CTCE (Soon)' },
+    { id: 'OMAD', label: 'OMAD', venue: 'ICML 2026', type: 'Online Diffusion', exec: 'CTDE*', live: false, x: 845, y: 158, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'CTDE-Audit' },
+    { id: 'OMAF', label: 'OMAF', venue: 'arXiv 2026', type: 'One-Step Flow', exec: 'CTDE', live: false, x: 845, y: 238, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'No Code Yet' },
+  ];
 
-  els.viewProtocolBtn.addEventListener('click', () => {
-    els.viewProtocolBtn.classList.add('active');
-    els.viewResultsBtn.classList.remove('active');
-    els.resultsView.style.display = 'none';
-    els.protocolView.style.display = 'block';
-  });
+  // [from, to, kind]  kind: 'reported' (paper compares against) | 'gap' (disconnected in literature)
+  const FIELD_EDGES = [
+    ['MAPPO', 'IPPO', 'reported'],
+    ['HAPPO', 'MAPPO', 'reported'],
+    ['HASAC', 'HAPPO', 'reported'],
+    ['HASAC', 'MAPPO', 'reported'],
+    ['HASAC', 'MATD3', 'reported'],
+    ['FACMAC', 'QMIX', 'reported'],
+    ['FACMAC', 'MATD3', 'reported'],
+    ['HyperMARL', 'MAPPO', 'reported'],
+    ['HyperMARL', 'IPPO', 'reported'],
+    ['Kaleidoscope', 'MAPPO', 'reported'],
+    ['Kaleidoscope', 'HAPPO', 'reported'],
+    ['MARIE', 'MAMBA', 'reported'],
+    ['MARIE', 'MAPPO', 'reported'],
+    ['DIMA', 'MARIE', 'reported'],
+    ['DIMA', 'MAMBA', 'reported'],
+    ['DIMA', 'HASAC', 'reported'],
+    ['DIMA', 'HAPPO', 'reported'],
+    ['MAT', 'HAPPO', 'reported'],
+    ['MAT', 'MAPPO', 'reported'],
+    ['OMAD', 'HASAC', 'reported'],
+    ['OMAD', 'HAPPO', 'reported'],
+    ['OMAF', 'OMAD', 'reported'],
+    ['OMAF', 'HASAC', 'reported'],
+    // Disconnected subfield gaps (rarely compared on same pinned seeds)
+    ['OMAD', 'DIMA', 'gap'],
+    ['HyperMARL', 'HASAC', 'gap'],
+    ['Kaleidoscope', 'HASAC', 'gap'],
+    ['MB-MASAC', 'DIMA', 'gap'],
+  ];
+
+  let FIELD_MAP_RENDERED = false;
+  function renderFieldMap() {
+    if (FIELD_MAP_RENDERED || !els.fieldMapSvg || !els.fieldMatrixBody) return;
+    FIELD_MAP_RENDERED = true;
+
+    const clusters = [
+      { x: 24, y: 28, w: 262, h: 222, title: 'MODEL-FREE ON-POLICY' },
+      { x: 306, y: 28, w: 256, h: 222, title: 'MODEL-FREE OFF-POLICY' },
+      { x: 576, y: 28, w: 140, h: 274, title: 'MODEL-BASED' },
+      { x: 742, y: 28, w: 204, h: 244, title: 'DIFFUSION / FLOW / CTCE' },
+    ];
+    const byId = Object.fromEntries(FIELD_PAPERS.map((p) => [p.id, p]));
+    const nw = 96, nh = 28;
+
+    let svg = `<defs>
+      <marker id="arr-rep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#8b887e"/>
+      </marker>
+      <marker id="arr-hi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#080808"/>
+      </marker>
+      <marker id="arr-gap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#bf3928"/>
+      </marker>
+    </defs>`;
+
+    for (const c of clusters) {
+      svg += `<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="#d8d4c8" stroke-dasharray="4 3" stroke-width="1"/>`;
+      svg += `<text x="${c.x + 8}" y="${c.y + 15}" font-family="ui-monospace,monospace" font-size="9.5" font-weight="600" letter-spacing="0.06em" fill="#6f6c64">${c.title}</text>`;
+    }
+
+    // Edges
+    FIELD_EDGES.forEach(([aId, bId, kind], idx) => {
+      const a = byId[aId], b = byId[bId];
+      if (!a || !b) return;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const sx = a.x + (dx / dist) * (nw * 0.48);
+      const sy = a.y + (dy / dist) * (nh * 0.55);
+      const ex = b.x - (dx / dist) * (nw * 0.52);
+      const ey = b.y - (dy / dist) * (nh * 0.58);
+      const mx = (sx + ex) / 2, my = (sy + ey) / 2 - (Math.abs(dy) < 20 ? 16 : 0);
+      const isGap = kind === 'gap';
+      svg += `<path class="fm-edge" data-from="${aId}" data-to="${bId}" data-kind="${kind}" d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${isGap ? '#bf3928' : '#b4b0a5'}" stroke-width="${isGap ? '1.3' : '1.1'}" ${isGap ? 'stroke-dasharray="4 3"' : ''} marker-end="url(#${isGap ? 'arr-gap' : 'arr-rep'})" opacity="${isGap ? '0.75' : '0.65'}"/>`;
+    });
+
+    // Nodes
+    for (const p of FIELD_PAPERS) {
+      const x = p.x - nw / 2, y = p.y - nh / 2;
+      const fill = p.live ? '#326868' : '#f7f6f1';
+      const stroke = p.live ? '#224a4a' : '#754d27';
+      const textFill = p.live ? '#ffffff' : '#080808';
+      svg += `<g class="fm-node" data-id="${p.id}" style="cursor:pointer;">
+        <rect x="${x}" y="${y}" width="${nw}" height="${nh}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+        <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" font-weight="600" fill="${textFill}">${esc(p.label)}</text>
+      </g>`;
+    }
+    els.fieldMapSvg.innerHTML = svg;
+
+    // Hover interactivity
+    const nodeEls = els.fieldMapSvg.querySelectorAll('.fm-node');
+    const edgeEls = els.fieldMapSvg.querySelectorAll('.fm-edge');
+    function resetHighlight() {
+      nodeEls.forEach((n) => n.setAttribute('opacity', '1'));
+      edgeEls.forEach((e) => {
+        const isGap = e.dataset.kind === 'gap';
+        e.setAttribute('opacity', isGap ? '0.75' : '0.65');
+        e.setAttribute('stroke', isGap ? '#bf3928' : '#b4b0a5');
+        e.setAttribute('stroke-width', isGap ? '1.3' : '1.1');
+        e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-rep'})`);
+      });
+    }
+    nodeEls.forEach((n) => {
+      n.addEventListener('mouseenter', () => {
+        const id = n.dataset.id;
+        const p = byId[id];
+        const connected = new Set([id]);
+        const compares = [];
+        const gaps = [];
+        edgeEls.forEach((e) => {
+          if (e.dataset.from === id || e.dataset.to === id) {
+            connected.add(e.dataset.from);
+            connected.add(e.dataset.to);
+            const isGap = e.dataset.kind === 'gap';
+            e.setAttribute('opacity', '1');
+            e.setAttribute('stroke', isGap ? '#bf3928' : '#080808');
+            e.setAttribute('stroke-width', '2');
+            e.setAttribute('marker-end', `url(#${isGap ? 'arr-gap' : 'arr-hi'})`);
+            if (isGap) gaps.push(e.dataset.from === id ? e.dataset.to : e.dataset.from);
+            else if (e.dataset.from === id) compares.push(e.dataset.to);
+          } else {
+            e.setAttribute('opacity', '0.12');
+          }
+        });
+        nodeEls.forEach((other) => other.setAttribute('opacity', connected.has(other.dataset.id) ? '1' : '0.25'));
+        const bList = Object.entries(p.benchmarks).filter(([, v]) => v).map(([k]) => k).join(', ');
+        els.fieldMapInfo.textContent =
+          `${p.label} (${p.venue}) · ${p.type} · Exec: ${p.exec} · Benchmarks: [${bList}]` +
+          (compares.length ? ` · Compares vs: ${compares.join(', ')}` : '') +
+          (gaps.length ? ` · Unbridged gap: ${gaps.join(', ')}` : '') +
+          ` · MARLana One: ${p.status}`;
+      });
+      n.addEventListener('mouseleave', resetHighlight);
+    });
+
+    // Render Benchmark Coverage Matrix
+    const dot = (v) => v
+      ? '<span style="color:#326868;font-weight:700;">●</span>'
+      : '<span style="color:#d0ccc0;">·</span>';
+    els.fieldMatrixBody.innerHTML = FIELD_PAPERS.map((p) => `
+      <tr>
+        <td><span class="method-name">${esc(p.label)}</span></td>
+        <td class="mono-cell">${esc(p.venue)}</td>
+        <td>${esc(p.type)}</td>
+        <td class="mono-cell">${esc(p.exec)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.mamujoco)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.mpe)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.vmas)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.lbf)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.smac)}</td>
+        <td style="text-align:center;">${dot(p.benchmarks.bidex)}</td>
+        <td><span class="badge" style="${p.live ? 'background:#e6f0ef;color:#224a4a;border-color:#9fc0bd;' : ''}">${esc(p.status)}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  // View switch
+  function setActiveView(view) {
+    els.viewResultsBtn.classList.toggle('active', view === 'results');
+    els.viewProtocolBtn.classList.toggle('active', view === 'protocol');
+    els.viewFieldMapBtn.classList.toggle('active', view === 'fieldmap');
+    els.resultsView.style.display = view === 'results' ? 'block' : 'none';
+    els.protocolView.style.display = view === 'protocol' ? 'block' : 'none';
+    els.fieldMapView.style.display = view === 'fieldmap' ? 'block' : 'none';
+    if (view === 'fieldmap') renderFieldMap();
+  }
+  els.viewResultsBtn.addEventListener('click', () => setActiveView('results'));
+  els.viewProtocolBtn.addEventListener('click', () => setActiveView('protocol'));
+  els.viewFieldMapBtn.addEventListener('click', () => setActiveView('fieldmap'));
 
   // Init
   async function init() {
