@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-12T20:18:30.673208+00:00",
+  "generated_at": "2026-12-12T20:33:19.347589+00:00",
   "tasks": {
     "halfcheetah-2x3": {
       "task_id": "halfcheetah-2x3",
@@ -2239,6 +2239,170 @@
     "ant-2x4": [],
     "walker2d-2x3": [
       {
+        "run_id": "walker2d-2x3_2b1ce959",
+        "created_at": "2026-12-12T20:33:19.331902+00:00",
+        "task_id": "walker2d-2x3",
+        "method_name": "HARL-HASAC-500k",
+        "info_class": "CTDE",
+        "model_based": false,
+        "parameter_sharing": false,
+        "declared_training_steps": 500000,
+        "privileged_obs": "global_state",
+        "privileged_reward": "centralized",
+        "critic_type": "centralized_asym_ac",
+        "communication": "none",
+        "regime": "off_policy",
+        "tuning_mode": "fixed_suite",
+        "hyperparams": {
+          "source": "PKU-MARL/HARL",
+          "algo": "hasac",
+          "hidden_sizes": [
+            256,
+            256
+          ],
+          "lr": 0.001,
+          "gamma": 0.99,
+          "n_rollout_threads": 4,
+          "batch_size": 1000,
+          "buffer_size": 1000000,
+          "n_step": 10,
+          "polyak": 0.005,
+          "update_per_train": 1,
+          "auto_alpha": true,
+          "alpha": 0.2,
+          "use_valuenorm": false,
+          "use_huber_loss": false
+        },
+        "train_wall_time_s": null,
+        "train_hardware": null,
+        "track": "track1",
+        "code_link": "https://github.com/PKU-MARL/HARL",
+        "notes": "Official PKU-MARL HARL HASAC runner on MARLana One.",
+        "is_recurrent": false,
+        "env_spec_version": "gymnasium-robotics==1.4.2|mujoco==4.1.0|gymnasium==1.4.0",
+        "bench_p95_ms": 0.006,
+        "iqm": 4365.837,
+        "iqm_ci_low": 3889.537,
+        "iqm_ci_high": 4567.919,
+        "mean": 3992.354,
+        "median": 4424.811,
+        "std": 975.012,
+        "num_copies": 3,
+        "episodes_per_copy": 16,
+        "total_episodes": 48,
+        "video_url": "videos/walker2d-2x3_2b1ce959.mp4",
+        "checkpoint_url": "checkpoints/walker2d-2x3_2b1ce959.zip",
+        "curve_auc": 2653.989,
+        "training_curve": {
+          "verified": false,
+          "max_step": 505000,
+          "auc": 2653.989,
+          "points": [
+            {
+              "step": 30000,
+              "return_mean": 563.471,
+              "return_std": 189.746
+            },
+            {
+              "step": 55000,
+              "return_mean": 734.061,
+              "return_std": 203.068
+            },
+            {
+              "step": 80000,
+              "return_mean": 938.845,
+              "return_std": 597.001
+            },
+            {
+              "step": 105000,
+              "return_mean": 1267.333,
+              "return_std": 555.532
+            },
+            {
+              "step": 130000,
+              "return_mean": 1911.544,
+              "return_std": 851.655
+            },
+            {
+              "step": 155000,
+              "return_mean": 1819.081,
+              "return_std": 427.224
+            },
+            {
+              "step": 180000,
+              "return_mean": 2268.94,
+              "return_std": 939.545
+            },
+            {
+              "step": 205000,
+              "return_mean": 2147.02,
+              "return_std": 502.043
+            },
+            {
+              "step": 230000,
+              "return_mean": 2156.163,
+              "return_std": 1299.036
+            },
+            {
+              "step": 255000,
+              "return_mean": 3588.727,
+              "return_std": 183.93
+            },
+            {
+              "step": 280000,
+              "return_mean": 2896.885,
+              "return_std": 1084.249
+            },
+            {
+              "step": 305000,
+              "return_mean": 3649.696,
+              "return_std": 311.301
+            },
+            {
+              "step": 330000,
+              "return_mean": 3434.915,
+              "return_std": 910.081
+            },
+            {
+              "step": 355000,
+              "return_mean": 3676.34,
+              "return_std": 474.566
+            },
+            {
+              "step": 380000,
+              "return_mean": 4035.072,
+              "return_std": 171.38
+            },
+            {
+              "step": 405000,
+              "return_mean": 2458.957,
+              "return_std": 1244.731
+            },
+            {
+              "step": 430000,
+              "return_mean": 2939.018,
+              "return_std": 1129.679
+            },
+            {
+              "step": 455000,
+              "return_mean": 4156.502,
+              "return_std": 271.23
+            },
+            {
+              "step": 480000,
+              "return_mean": 3997.031,
+              "return_std": 518.864
+            },
+            {
+              "step": 505000,
+              "return_mean": 4135.856,
+              "return_std": 374.659
+            }
+          ]
+        },
+        "rank": 1
+      },
+      {
         "run_id": "walker2d-2x3_35a158cd",
         "created_at": "2026-12-07T14:25:56.353965+00:00",
         "task_id": "walker2d-2x3",
@@ -2347,7 +2511,7 @@
             }
           ]
         },
-        "rank": 1
+        "rank": 2
       },
       {
         "run_id": "walker2d-2x3_2b221f5c",
@@ -2458,7 +2622,7 @@
             }
           ]
         },
-        "rank": 2
+        "rank": 3
       },
       {
         "run_id": "walker2d-2x3_12b09def",
@@ -2569,7 +2733,7 @@
             }
           ]
         },
-        "rank": 3
+        "rank": 4
       }
     ],
     "hopper-3x1": [],
