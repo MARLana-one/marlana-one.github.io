@@ -141,7 +141,7 @@ def _prerender_index_html(payload: dict[str, Any], index_path: Path) -> None:
         if "run_harl.py" in link or "pku-marl/harl" in link.lower():
             impl = "PKU-HARL"
         elif link.startswith("examples/"):
-            impl = "MARLana"
+            impl = "Built-in"
         else:
             impl = "Community"
         rendered_rows.append(
