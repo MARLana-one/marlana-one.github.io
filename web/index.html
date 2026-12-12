@@ -1050,9 +1050,10 @@
       </span>
     </div>
     <div class="topbar-right">
-      <a class="btn btn-secondary" href="#fieldMapSection" style="text-decoration:none;">
-        Field Map
-      </a>
+      <div class="view-switch" role="tablist" aria-label="Site Pages" style="margin-right: 4px;">
+        <button class="view-btn active" id="navLeaderboardBtn" type="button">Leaderboard</button>
+        <button class="view-btn" id="navFieldMapBtn" type="button">Field Map</button>
+      </div>
       <button class="btn btn-secondary" id="toggleMethodBtn" type="button">
         Methodology
       </button>
@@ -1085,6 +1086,7 @@
     </section>
 
     <!-- 3. Compact Single-Row Task & Filter Bar -->
+    <div id="leaderboardPage">
     <div class="control-bar">
       <div class="control-group" style="padding: 0; gap: 8px;">
         <div class="control-group" id="familyFilterWrap" style="display: none;">
@@ -1379,9 +1381,10 @@
         </div>
       </div>
     </section>
+    </div>
 
     <!-- 7. Top-Level Field Map (Global MARL Literature Coverage & Comparison Graph) -->
-    <section class="leaderboard-section" id="fieldMapSection" style="margin-top: 28px;" aria-label="MARL Field Map">
+    <section class="leaderboard-section" id="fieldMapSection" style="display: none; margin-top: 8px;" aria-label="MARL Field Map">
       <div class="table-toolbar">
         <div class="toolbar-left">
           <h2 class="toolbar-title">MARL Field Map</h2>
@@ -2606,8 +2609,32 @@
   els.viewResultsBtn.addEventListener('click', () => setActiveView('results'));
   els.viewProtocolBtn.addEventListener('click', () => setActiveView('protocol'));
 
-  // Always render the global top-level Field Map on load
-  renderFieldMap();
+  // Top-level page navigation: Leaderboard vs. Field Map
+  const navLeaderboardBtn = document.getElementById('navLeaderboardBtn');
+  const navFieldMapBtn = document.getElementById('navFieldMapBtn');
+  const leaderboardPage = document.getElementById('leaderboardPage');
+  const fieldMapSection = document.getElementById('fieldMapSection');
+
+  function setPage(page, pushHash = true) {
+    const isMap = page === 'field-map';
+    if (navLeaderboardBtn) navLeaderboardBtn.classList.toggle('active', !isMap);
+    if (navFieldMapBtn) navFieldMapBtn.classList.toggle('active', isMap);
+    if (leaderboardPage) leaderboardPage.style.display = isMap ? 'none' : 'block';
+    if (fieldMapSection) fieldMapSection.style.display = isMap ? 'block' : 'none';
+    if (isMap) renderFieldMap();
+    if (pushHash) {
+      const targetHash = isMap ? '#field-map' : '';
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
+      }
+    }
+  }
+  if (navLeaderboardBtn) navLeaderboardBtn.addEventListener('click', () => setPage('leaderboard'));
+  if (navFieldMapBtn) navFieldMapBtn.addEventListener('click', () => setPage('field-map'));
+  window.addEventListener('hashchange', () => {
+    setPage(window.location.hash === '#field-map' ? 'field-map' : 'leaderboard', false);
+  });
+  setPage(window.location.hash === '#field-map' ? 'field-map' : 'leaderboard', false);
 
   // Init
   async function init() {
