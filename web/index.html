@@ -1113,6 +1113,7 @@
               <div><span class="spec-label">Max Episode Steps</span><span class="spec-val" id="kitSpecSteps">—</span></div>
               <div><span class="spec-label">Obs / Action Dims</span><span class="spec-val" id="kitSpecDims">—</span></div>
               <div><span class="spec-label">Global State Dim</span><span class="spec-val" id="kitSpecState">—</span></div>
+              <div><span class="spec-label">ONNX Contract (MLP &amp; RNN)</span><span class="spec-val" style="font-size:11.5px;"><code>obs</code> → <code>action</code>; optional <code>h_in</code>/<code>h_out</code> (or <code>state_in</code>/<code>state_out</code>) auto-carried across steps &amp; zero-reset per episode</span></div>
             </div>
           </div>
           <div>
@@ -1218,8 +1219,8 @@
     <section class="leaderboard-section" aria-label="Leaderboard">
       <div class="table-toolbar">
         <div class="toolbar-left">
-          <h2 class="toolbar-title" id="boardTitle">Leaderboard</h2>
-          <span class="toolbar-meta" id="boardSubtitle">Loading...</span>
+          <h2 class="toolbar-title" id="boardTitle">halfcheetah-2x3</h2>
+          <span class="toolbar-meta" id="boardSubtitle">MaMuJoCo HalfCheetah (2x3, obsk=1) · 2 agents</span>
         </div>
         <div class="toolbar-right">
           <input class="search-input" id="methodSearch" type="search" placeholder="Filter methods..." aria-label="Filter methods">
@@ -1249,7 +1250,19 @@
             </tr>
           </thead>
           <tbody id="resultsBody">
-            <tr><td colspan="8" class="empty-state">Loading <code>leaderboard.json</code>...</td></tr>
+            <!-- PRERENDER_START -->
+            <tr class="run-row"><td class="col-rank">#1</td><td><span class="method-name">HARL-HASAC-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">5364.6</span><span class="iqm-ci">[4665.8, 5692.3]</span></td><td class="mono-cell">5267.7</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#2</td><td><span class="method-name">MASAC-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">4512.5</span><span class="iqm-ci">[4251.3, 4697.6]</span></td><td class="mono-cell">4495.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#3</td><td><span class="method-name">FACMAC-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">3992.2</span><span class="iqm-ci">[3673.0, 4362.6]</span></td><td class="mono-cell">3787.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#4</td><td><span class="method-name">HARL-HAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2928.4</span><span class="iqm-ci">[2183.2, 3481.6]</span></td><td class="mono-cell">2864.6</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#5</td><td><span class="method-name">MATD3-150k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2213.9</span><span class="iqm-ci">[1730.9, 2741.4]</span></td><td class="mono-cell">2117.3</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#6</td><td><span class="method-name">MAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2095.5</span><span class="iqm-ci">[1779.5, 2380.5]</span></td><td class="mono-cell">2059.2</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#7</td><td><span class="method-name">HAPPO-500k</span> </td><td>CTDE</td><td>Per-Agent</td><td><span class="iqm-val">2074.1</span><span class="iqm-ci">[1746.7, 2537.5]</span></td><td class="mono-cell">2114.3</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#8</td><td><span class="method-name">IPPO-500k</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">1462.2</span><span class="iqm-ci">[1131.4, 1816.4]</span></td><td class="mono-cell">1389.2</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#9</td><td><span class="method-name">ISAC-150k</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">1377.0</span><span class="iqm-ci">[1089.5, 1780.3]</span></td><td class="mono-cell">1299.6</td><td class="mono-cell">150k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#10</td><td><span class="method-name">MAPPO-Shared-500k</span> </td><td>CTDE</td><td>Shared</td><td><span class="iqm-val">968.2</span><span class="iqm-ci">[-153.9, 1840.8]</span></td><td class="mono-cell">911.9</td><td class="mono-cell">500k</td><td class="mono-cell">3 × 16</td></tr>
+            <tr class="run-row"><td class="col-rank">#11</td><td><span class="method-name">Random-MLP-Baseline</span> </td><td>DTDE</td><td>Per-Agent</td><td><span class="iqm-val">3.6</span><span class="iqm-ci">[-3.2, 11.7]</span></td><td class="mono-cell">4.0</td><td class="mono-cell">—</td><td class="mono-cell">2 × 4</td></tr>
+            <!-- PRERENDER_END -->
           </tbody>
         </table>
       </div>
@@ -1692,6 +1705,13 @@
 
       const tuningLabel = r.tuning_mode === 'per_env' ? 'Per-Env Tuned' : (r.tuning_mode === 'fixed_suite' ? 'Fixed Config' : 'Undeclared');
       const metaParts = [`Tuning: ${tuningLabel}`];
+      if (r.train_wall_time_s != null) {
+        const mins = r.train_wall_time_s / 60;
+        const tStr = mins >= 60 ? `${(mins / 60).toFixed(1)}h` : `${mins.toFixed(1)}m`;
+        metaParts.push(`Compute: ${tStr}${r.train_hardware ? ` (${r.train_hardware})` : ''}`);
+      } else if (r.train_hardware) {
+        metaParts.push(`Hardware: ${r.train_hardware}`);
+      }
       if (r.code_link) metaParts.push(`Trainer: ${r.code_link}`);
       if (r.env_spec_version) metaParts.push(`Env: ${r.env_spec_version}`);
 

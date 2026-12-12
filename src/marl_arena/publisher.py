@@ -49,6 +49,8 @@ def build_leaderboard_payload(store: LocalRunStore) -> dict[str, Any]:
             "regime": run.meta.regime,
             "tuning_mode": run.meta.tuning_mode,
             "hyperparams": run.meta.hyperparams,
+            "train_wall_time_s": getattr(run.meta, "train_wall_time_s", None),
+            "train_hardware": getattr(run.meta, "train_hardware", None),
             "track": run.meta.track,
             "code_link": run.meta.code_link,
             "notes": run.meta.notes,
@@ -98,6 +100,64 @@ def build_leaderboard_payload(store: LocalRunStore) -> dict[str, Any]:
     }
 
 
+def _fmt_steps(n: int) -> str:
+    if not n or n <= 0:
+        return "—"
+    if n >= 1_000_000:
+        v = n / 1_000_000
+        return f"{int(v)}M" if v == int(v) else f"{v:.1f}M"
+    if n >= 1_000:
+        return f"{round(n / 1_000)}k"
+    return str(n)
+
+
+def _prerender_index_html(payload: dict[str, Any], index_path: Path) -> None:
+    """Inject static flagship table rows into web/index.html for instant first paint & crawlers."""
+    if not index_path.is_file():
+        return
+    html_text = index_path.read_text(encoding="utf-8")
+    start_marker = "<!-- PRERENDER_START -->"
+    end_marker = "<!-- PRERENDER_END -->"
+    if start_marker not in html_text or end_marker not in html_text:
+        return
+
+    import html as _html
+
+    lb = payload.get("leaderboard", {})
+    flagship = "halfcheetah-2x3" if lb.get("halfcheetah-2x3") else next(
+        (tid for tid, rows in lb.items() if rows), None
+    )
+    rows = lb.get(flagship, []) if flagship else []
+    rendered_rows: list[str] = []
+    for r in rows[:15]:
+        badges = []
+        if r.get("is_recurrent"):
+            badges.append('<span class="badge">RNN</span>')
+        if r.get("model_based"):
+            badges.append('<span class="badge">Model-Based</span>')
+        if r.get("track") == "track2":
+            badges.append('<span class="badge">Verified</span>')
+        rendered_rows.append(
+            f'<tr class="run-row">'
+            f'<td class="col-rank">#{r["rank"]}</td>'
+            f'<td><span class="method-name">{_html.escape(str(r["method_name"]))}</span> {" ".join(badges)}</td>'
+            f'<td>{_html.escape(str(r["info_class"]))}</td>'
+            f'<td>{"Shared" if r.get("parameter_sharing") else "Per-Agent"}</td>'
+            f'<td><span class="iqm-val">{r["iqm"]:.1f}</span><span class="iqm-ci">[{r["iqm_ci_low"]:.1f}, {r["iqm_ci_high"]:.1f}]</span></td>'
+            f'<td class="mono-cell">{r["mean"]:.1f}</td>'
+            f'<td class="mono-cell">{_fmt_steps(int(r.get("declared_training_steps") or 0))}</td>'
+            f'<td class="mono-cell">{r["num_copies"]} × {r["episodes_per_copy"]}</td>'
+            f"</tr>"
+        )
+    inner = "\n            ".join(rendered_rows) if rendered_rows else (
+        '<tr><td colspan="8" class="empty-state">No runs recorded yet.</td></tr>'
+    )
+    pre, rest = html_text.split(start_marker, 1)
+    _, post = rest.split(end_marker, 1)
+    updated = f"{pre}{start_marker}\n            {inner}\n            {end_marker}{post}"
+    index_path.write_text(updated, encoding="utf-8")
+
+
 def publish_leaderboard(
     store_dir: Path = Path("data/runs"),
     output_path: Path = Path("web/leaderboard.json"),
@@ -107,4 +167,5 @@ def publish_leaderboard(
     payload = build_leaderboard_payload(store)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    _prerender_index_html(payload, output_path.parent / "index.html")
     return payload

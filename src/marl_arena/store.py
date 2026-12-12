@@ -38,6 +38,8 @@ class SubmissionMeta(BaseModel):
     regime: RegimeType | None = None
     tuning_mode: TuningMode | None = None
     hyperparams: dict[str, Any] = Field(default_factory=dict)
+    train_wall_time_s: float | None = Field(default=None, ge=0.0)
+    train_hardware: str | None = None
     code_link: str = ""
     training_logs_link: str = ""
     track: Literal["track1", "track2"] = "track1"
