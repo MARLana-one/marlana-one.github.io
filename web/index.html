@@ -1092,10 +1092,8 @@
       <div class="view-switch" role="tablist" aria-label="Site Pages" style="margin-right: 4px;">
         <button class="view-btn active" id="navLeaderboardBtn" type="button">Leaderboard</button>
         <button class="view-btn" id="navFieldMapBtn" type="button">Field Map</button>
+        <button class="view-btn" id="navMethodologyBtn" type="button">Methodology</button>
       </div>
-      <button class="btn btn-secondary" id="toggleMethodBtn" type="button">
-        Methodology
-      </button>
       <button class="btn btn-secondary" id="topCiteBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
         Cite
@@ -1150,26 +1148,6 @@
         </div>
       </div>
     </div>
-
-    <!-- 4. Collapsible Methodology & Verification Drawer -->
-    <section class="drawer" id="methodDrawer" aria-label="Methodology and Verification">
-      <div class="kit-container">
-        <div class="drawer-header">
-          <h2 class="drawer-title">Methodology &amp; Verification Scope</h2>
-          <button class="drawer-close" id="closeMethodBtn" type="button">Close</button>
-        </div>
-        <div class="kit-grid">
-          <div style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
-            <p style="margin:0 0 10px;"><strong style="color:var(--ink-primary);">What ONNX verification proves:</strong> Every score is produced by running the submitted <code>.onnx</code> graphs on pinned environment packages and deterministic evaluation seeds (<code>20000+</code>). The validator enforces each agent's exact local observation shape (<code>obs_dim</code>), finite actions, deterministic greedy rollouts, and per-step latency — preventing silent global-state leaks at execution time.</p>
-            <p style="margin:0;"><strong style="color:var(--ink-primary);">What is self-declared (not verified by ONNX):</strong> Training step budget, training-time privileged observations/critic type, and hyperparameter tuning effort cannot be proven from weights alone. Those fields are declared in <code>meta.yaml</code> and auditable via linked code and downloadable checkpoints.</p>
-          </div>
-          <div style="font-size: 13px; line-height: 1.6; color: var(--ink-secondary);">
-            <p style="margin:0 0 10px;"><strong style="color:var(--ink-primary);">Statistics (IQM &amp; 95% CIs):</strong> Following <em>rliable</em> (Agarwal et al., NeurIPS 2021), 95% confidence intervals use a <strong>two-stage hierarchical bootstrap</strong> (2,000 resamples: resampling training seeds/copies first, then episodes within each drawn seed). Wide CIs reflect genuine inter-seed variance (3 seeds is the minimum floor; ≥5 seeds recommended for papers).</p>
-            <p style="margin:0;"><strong style="color:var(--ink-primary);">Budget Regimes &amp; Implementations:</strong> Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Budget tiers (<code>100–150k</code>, <code>500k</code>, <code>≥1M</code>) are exclusive and default to a single budget tier. <code>Built-in</code> rows use a single fixed default config across all tasks, while <code>PKU-HARL</code> rows run the authors' official codebase (with per-env tuned runs badged explicitly).</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- 4a. Collapsible Task Starter Kit Drawer -->
     <section class="drawer" id="kitDrawer" aria-label="Task Starter Kit">
@@ -1468,6 +1446,33 @@
             </thead>
             <tbody id="fieldMatrixBody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+    <!-- 8. Top-Level Methodology & Verification Page -->
+    <section class="leaderboard-section" id="methodologySection" style="display: none; margin-top: 8px;" aria-label="Methodology and Verification">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <h2 class="toolbar-title">Methodology &amp; Verification Scope</h2>
+          <span class="toolbar-meta">What ONNX evaluation proves, what is self-declared, and how scores are computed</span>
+        </div>
+      </div>
+      <div style="padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; font-size: 13.5px; line-height: 1.65; color: var(--ink-secondary);">
+        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+          <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">1. What ONNX Verification Proves</h3>
+          <p style="margin:0;">Every score on MARLana One is produced by running submitted <code>.onnx</code> graphs inside pinned environment packages on deterministic evaluation seeds (<code>20000+</code>). The validator enforces each agent's exact local observation shape (<code>obs_dim</code>), finite actions, deterministic greedy rollouts, and per-step latency — preventing silent global-state leaks or env-wrapper edits at execution time.</p>
+        </div>
+        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+          <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">2. What Is Self-Declared (Not Proven by ONNX)</h3>
+          <p style="margin:0;">Training step budget, training-time privileged observations or critic architecture, and hyperparameter tuning effort cannot be proven from exported policy weights alone. Those fields are declared in <code>meta.yaml</code> (shown in <strong>Protocol &amp; Gaps</strong> and each row's hyperparameter dropdown) and remain auditable via linked code and downloadable <code>.zip</code> checkpoints.</p>
+        </div>
+        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+          <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">3. Statistics (IQM &amp; 95% CIs)</h3>
+          <p style="margin:0;">Following <em>rliable</em> (Agarwal et al., NeurIPS 2021), we report the 25% trimmed Interquartile Mean (IQM) with 95% confidence intervals computed via a <strong>two-stage hierarchical bootstrap</strong> (2,000 resamples: resampling training seeds/copies first, then episodes within each drawn seed). Wide CIs honestly reflect inter-seed variance (3 seeds is the minimum floor; ≥5 seeds recommended for papers).</p>
+        </div>
+        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+          <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">4. Budget Tiers &amp; Implementations</h3>
+          <p style="margin:0;">Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Budget tiers (<code>100–150k</code>, <code>500k</code>, <code>≥1M</code>) are exclusive and default to a single budget tier. <code>Built-in</code> rows use a single fixed default config across all tasks, while <code>PKU-HARL</code> rows run the authors' official codebase (with per-env tuned runs badged explicitly).</p>
         </div>
       </div>
     </section>
@@ -2301,20 +2306,12 @@
   });
 
   // Drawers
-  document.getElementById('toggleMethodBtn').addEventListener('click', () => {
-    els.kitDrawer.classList.remove('open');
-    els.submitDrawer.classList.remove('open');
-    els.methodDrawer.classList.toggle('open');
-  });
-  document.getElementById('closeMethodBtn').addEventListener('click', () => els.methodDrawer.classList.remove('open'));
-
   document.getElementById('toggleKitBtn').addEventListener('click', () => {
-    els.methodDrawer.classList.remove('open');
+    setPage('leaderboard');
     els.submitDrawer.classList.remove('open');
     els.kitDrawer.classList.toggle('open');
   });
   document.getElementById('getTaskCodeBtn').addEventListener('click', () => {
-    els.methodDrawer.classList.remove('open');
     els.submitDrawer.classList.remove('open');
     els.kitDrawer.classList.add('open');
     els.kitDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2322,7 +2319,7 @@
   document.getElementById('closeKitBtn').addEventListener('click', () => els.kitDrawer.classList.remove('open'));
 
   document.getElementById('toggleSubmitBtn').addEventListener('click', () => {
-    els.methodDrawer.classList.remove('open');
+    setPage('leaderboard');
     els.kitDrawer.classList.remove('open');
     els.submitDrawer.classList.toggle('open');
   });
@@ -2677,21 +2674,33 @@
   els.viewResultsBtn.addEventListener('click', () => setActiveView('results'));
   els.viewProtocolBtn.addEventListener('click', () => setActiveView('protocol'));
 
-  // Top-level page navigation: Leaderboard vs. Field Map
+  // Top-level page navigation: Leaderboard vs. Field Map vs. Methodology
   const navLeaderboardBtn = document.getElementById('navLeaderboardBtn');
   const navFieldMapBtn = document.getElementById('navFieldMapBtn');
+  const navMethodologyBtn = document.getElementById('navMethodologyBtn');
   const leaderboardPage = document.getElementById('leaderboardPage');
   const fieldMapSection = document.getElementById('fieldMapSection');
+  const methodologySection = document.getElementById('methodologySection');
+
+  function pageFromHash() {
+    if (window.location.hash === '#field-map') return 'field-map';
+    if (window.location.hash === '#methodology') return 'methodology';
+    return 'leaderboard';
+  }
 
   function setPage(page, pushHash = true) {
     const isMap = page === 'field-map';
-    if (navLeaderboardBtn) navLeaderboardBtn.classList.toggle('active', !isMap);
+    const isMethod = page === 'methodology';
+    const isBoard = !isMap && !isMethod;
+    if (navLeaderboardBtn) navLeaderboardBtn.classList.toggle('active', isBoard);
     if (navFieldMapBtn) navFieldMapBtn.classList.toggle('active', isMap);
-    if (leaderboardPage) leaderboardPage.style.display = isMap ? 'none' : 'block';
+    if (navMethodologyBtn) navMethodologyBtn.classList.toggle('active', isMethod);
+    if (leaderboardPage) leaderboardPage.style.display = isBoard ? 'block' : 'none';
     if (fieldMapSection) fieldMapSection.style.display = isMap ? 'block' : 'none';
+    if (methodologySection) methodologySection.style.display = isMethod ? 'block' : 'none';
     if (isMap) renderFieldMap();
     if (pushHash) {
-      const targetHash = isMap ? '#field-map' : '';
+      const targetHash = isMap ? '#field-map' : (isMethod ? '#methodology' : '');
       if (window.location.hash !== targetHash) {
         history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
       }
@@ -2699,10 +2708,9 @@
   }
   if (navLeaderboardBtn) navLeaderboardBtn.addEventListener('click', () => setPage('leaderboard'));
   if (navFieldMapBtn) navFieldMapBtn.addEventListener('click', () => setPage('field-map'));
-  window.addEventListener('hashchange', () => {
-    setPage(window.location.hash === '#field-map' ? 'field-map' : 'leaderboard', false);
-  });
-  setPage(window.location.hash === '#field-map' ? 'field-map' : 'leaderboard', false);
+  if (navMethodologyBtn) navMethodologyBtn.addEventListener('click', () => setPage('methodology'));
+  window.addEventListener('hashchange', () => setPage(pageFromHash(), false));
+  setPage(pageFromHash(), false);
 
   // Init
   async function init() {
