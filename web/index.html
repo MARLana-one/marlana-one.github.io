@@ -1091,6 +1091,7 @@
     <div class="topbar-right">
       <div class="view-switch" role="tablist" aria-label="Site Pages" style="margin-right: 4px;">
         <button class="view-btn active" id="navLeaderboardBtn" type="button">Leaderboard</button>
+        <button class="view-btn" id="navCompetitiveBtn" type="button">Competitive</button>
         <button class="view-btn" id="navFieldMapBtn" type="button">Field Map</button>
         <button class="view-btn" id="navMethodologyBtn" type="button">Methodology</button>
       </div>
@@ -1400,6 +1401,79 @@
       </div>
     </section>
     </div>
+
+    <!-- 6b. Top-Level Competitive (Team vs. Team) Elo Arena -->
+    <section class="leaderboard-section" id="competitiveSection" style="display: none; margin-top: 8px;" aria-label="Competitive Team vs Team">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <h2 class="toolbar-title">Competitive Arena <span style="font-family:var(--font-mono);font-size:12px;font-weight:400;color:var(--ink-muted);margin-left:6px;">vmas-football-2v2</span></h2>
+          <span class="toolbar-meta" id="compTaskMeta">VMAS 2v2 Continuous Physics Soccer · Side-swapped round-robin Elo (K=32)</span>
+        </div>
+        <div style="font-size:11.5px;font-family:var(--font-mono);color:var(--ink-muted);">
+          ONNX Contract: <code>2 agents · obs [B, 40] → act [B, 2]</code>
+        </div>
+      </div>
+
+      <div class="visual-row" style="border-top:none;">
+        <div class="chart-card" style="padding: 18px 20px;">
+          <div style="font-family:var(--font-serif);font-size:17px;color:var(--ink-primary);margin-bottom:10px;">Team-vs-Team Elo Ladder</div>
+          <div class="table-wrap" style="border:1px solid var(--border);">
+            <table style="min-width:0;width:100%;">
+              <thead>
+                <tr>
+                  <th style="width:44px;">Rank</th>
+                  <th>Team</th>
+                  <th class="col-hide-sm">Impl</th>
+                  <th class="col-hide-sm">Paradigm</th>
+                  <th style="text-align:right;">Elo</th>
+                  <th style="text-align:center;">W-D-L</th>
+                  <th style="text-align:right;" class="col-hide-sm">Win %</th>
+                  <th style="text-align:right;">GD</th>
+                </tr>
+              </thead>
+              <tbody id="compLeaderboardBody">
+                <tr><td colspan="8" class="empty-state">Loading competitive tournament…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--ink-muted);line-height:1.5;">
+            Every pair plays an equal number of games as <strong>Blue</strong> and <strong>Red</strong> on deterministic kickoff seeds (300 steps/match, kickoff reset on goal). External teams submit a 2-agent ONNX bundle via <code>uv run python examples/run_competitive.py --onnx-team "MyTeam=path/to/policies"</code>.
+          </div>
+        </div>
+
+        <div class="rollout-card">
+          <h3 class="rollout-title">Featured Match</h3>
+          <div class="rollout-method" id="compFeaturedLabel">Loading featured match…</div>
+          <div class="rollout-frame" id="compVideoFrame">
+            <div class="rollout-empty">No match video loaded</div>
+          </div>
+          <div class="meta-grid" style="margin-top:12px;">
+            <div class="meta-cell">
+              <span class="meta-label">Environment</span>
+              <span class="meta-val" id="compEnvVersion">vmas</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Format</span>
+              <span class="meta-val">2v2 · 300 steps</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Games / Pair</span>
+              <span class="meta-val" id="compMatchesPerPair">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding: 18px 20px; border-top: 1px solid var(--border);">
+        <div style="font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Head-to-Head Matchup Matrix <span style="font-family:var(--font-sans);font-size:11.5px;font-weight:400;color:var(--ink-muted);margin-left:6px;">(Row team W-D-L vs. Column team)</span></div>
+        <div class="table-wrap" style="border:1px solid var(--border);">
+          <table style="min-width:0;width:100%;">
+            <thead id="compH2HHead"></thead>
+            <tbody id="compH2HBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- 7. Top-Level Field Map (Global MARL Literature Coverage & Comparison Graph) -->
     <section class="leaderboard-section" id="fieldMapSection" style="display: none; margin-top: 8px;" aria-label="MARL Field Map">
@@ -2674,39 +2748,128 @@
   els.viewResultsBtn.addEventListener('click', () => setActiveView('results'));
   els.viewProtocolBtn.addEventListener('click', () => setActiveView('protocol'));
 
-  // Top-level page navigation: Leaderboard vs. Field Map vs. Methodology
+  // Top-level page navigation: Leaderboard vs. Competitive vs. Field Map vs. Methodology
   const navLeaderboardBtn = document.getElementById('navLeaderboardBtn');
+  const navCompetitiveBtn = document.getElementById('navCompetitiveBtn');
   const navFieldMapBtn = document.getElementById('navFieldMapBtn');
   const navMethodologyBtn = document.getElementById('navMethodologyBtn');
   const leaderboardPage = document.getElementById('leaderboardPage');
+  const competitiveSection = document.getElementById('competitiveSection');
   const fieldMapSection = document.getElementById('fieldMapSection');
   const methodologySection = document.getElementById('methodologySection');
 
+  let COMP_DATA = null;
+  async function loadCompetitive() {
+    if (COMP_DATA) return;
+    const tbody = document.getElementById('compLeaderboardBody');
+    try {
+      const res = await fetch('./competitive.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      COMP_DATA = await res.json();
+      renderCompetitive(COMP_DATA);
+    } catch (err) {
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Could not load <code>web/competitive.json</code> (${esc(err.message)}). Run <code>uv run python examples/run_competitive.py</code>.</td></tr>`;
+      }
+    }
+  }
+
+  function renderCompetitive(data) {
+    const tbody = document.getElementById('compLeaderboardBody');
+    const h2hHead = document.getElementById('compH2HHead');
+    const h2hBody = document.getElementById('compH2HBody');
+    const featLabel = document.getElementById('compFeaturedLabel');
+    const vidFrame = document.getElementById('compVideoFrame');
+    const envVer = document.getElementById('compEnvVersion');
+    const mpp = document.getElementById('compMatchesPerPair');
+
+    const rows = data.leaderboard || [];
+    if (envVer && data.task?.env_spec_version) envVer.textContent = data.task.env_spec_version;
+    if (mpp && data.task?.matches_per_pair) mpp.textContent = `${data.task.matches_per_pair} (side-swapped)`;
+    if (featLabel) featLabel.textContent = data.featured_label || 'Top-2 Showcase Match';
+    if (vidFrame) {
+      if (data.featured_video) {
+        vidFrame.innerHTML = `<video class="rollout-video" controls loop muted playsinline preload="metadata" src="${esc(data.featured_video)}#t=1.0"></video>`;
+      } else {
+        vidFrame.innerHTML = `<div class="rollout-empty">No featured match video recorded</div>`;
+      }
+    }
+
+    if (tbody) {
+      tbody.innerHTML = rows.map((r) => {
+        const gd = r.goal_diff > 0 ? `+${r.goal_diff}` : `${r.goal_diff}`;
+        const gdColor = r.goal_diff > 0 ? '#224a4a' : (r.goal_diff < 0 ? '#9e2a1c' : 'var(--ink-muted)');
+        const implBadge = r.impl === 'ONNX-Verified'
+          ? 'background:#e6f0ef;color:#224a4a;border-color:#9fc0bd;'
+          : '';
+        return `
+        <tr>
+          <td class="rank-cell">${r.rank}</td>
+          <td>
+            <div class="method-name">${esc(r.name)}</div>
+            ${r.notes ? `<div style="font-size:11px;color:var(--ink-muted);margin-top:2px;">${esc(r.notes)}</div>` : ''}
+          </td>
+          <td class="col-hide-sm"><span class="badge" style="${implBadge}">${esc(r.impl || 'Built-in')}</span></td>
+          <td class="col-hide-sm mono-cell" style="font-size:11.5px;">${esc(r.info_class || '—')}</td>
+          <td class="mono-cell" style="text-align:right;font-weight:700;color:var(--ink-primary);">${Number(r.elo).toFixed(1)}</td>
+          <td class="mono-cell" style="text-align:center;">${r.wins}-${r.draws}-${r.losses}</td>
+          <td class="mono-cell col-hide-sm" style="text-align:right;">${Number(r.win_rate).toFixed(1)}%</td>
+          <td class="mono-cell" style="text-align:right;color:${gdColor};font-weight:600;">${gd}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    if (h2hHead && h2hBody && rows.length) {
+      const h2h = data.head_to_head || {};
+      h2hHead.innerHTML = `<tr><th>Team</th>${rows.map((c) => `<th style="text-align:center;">${esc(c.name)}</th>`).join('')}</tr>`;
+      h2hBody.innerHTML = rows.map((r) => {
+        const cells = rows.map((c) => {
+          if (c.team_id === r.team_id) {
+            return `<td style="text-align:center;background:#f3f1ea;color:var(--ink-muted);">—</td>`;
+          }
+          const rec = (h2h[r.team_id] || {})[c.team_id] || { wins: 0, draws: 0, losses: 0 };
+          let bg = '';
+          let color = 'var(--ink-secondary)';
+          if (rec.wins > rec.losses) { bg = '#eaf3f2'; color = '#224a4a'; }
+          else if (rec.losses > rec.wins) { bg = '#f8ecea'; color = '#8a2b20'; }
+          return `<td class="mono-cell" style="text-align:center;background:${bg};color:${color};font-size:12px;">${rec.wins}-${rec.draws}-${rec.losses}</td>`;
+        }).join('');
+        return `<tr><td><span class="method-name">${esc(r.name)}</span></td>${cells}</tr>`;
+      }).join('');
+    }
+  }
+
   function pageFromHash() {
+    if (window.location.hash === '#competitive') return 'competitive';
     if (window.location.hash === '#field-map') return 'field-map';
     if (window.location.hash === '#methodology') return 'methodology';
     return 'leaderboard';
   }
 
   function setPage(page, pushHash = true) {
+    const isComp = page === 'competitive';
     const isMap = page === 'field-map';
     const isMethod = page === 'methodology';
-    const isBoard = !isMap && !isMethod;
+    const isBoard = !isComp && !isMap && !isMethod;
     if (navLeaderboardBtn) navLeaderboardBtn.classList.toggle('active', isBoard);
+    if (navCompetitiveBtn) navCompetitiveBtn.classList.toggle('active', isComp);
     if (navFieldMapBtn) navFieldMapBtn.classList.toggle('active', isMap);
     if (navMethodologyBtn) navMethodologyBtn.classList.toggle('active', isMethod);
     if (leaderboardPage) leaderboardPage.style.display = isBoard ? 'block' : 'none';
+    if (competitiveSection) competitiveSection.style.display = isComp ? 'block' : 'none';
     if (fieldMapSection) fieldMapSection.style.display = isMap ? 'block' : 'none';
     if (methodologySection) methodologySection.style.display = isMethod ? 'block' : 'none';
+    if (isComp) loadCompetitive();
     if (isMap) renderFieldMap();
     if (pushHash) {
-      const targetHash = isMap ? '#field-map' : (isMethod ? '#methodology' : '');
+      const targetHash = isComp ? '#competitive' : (isMap ? '#field-map' : (isMethod ? '#methodology' : ''));
       if (window.location.hash !== targetHash) {
         history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
       }
     }
   }
   if (navLeaderboardBtn) navLeaderboardBtn.addEventListener('click', () => setPage('leaderboard'));
+  if (navCompetitiveBtn) navCompetitiveBtn.addEventListener('click', () => setPage('competitive'));
   if (navFieldMapBtn) navFieldMapBtn.addEventListener('click', () => setPage('field-map'));
   if (navMethodologyBtn) navMethodologyBtn.addEventListener('click', () => setPage('methodology'));
   window.addEventListener('hashchange', () => setPage(pageFromHash(), false));

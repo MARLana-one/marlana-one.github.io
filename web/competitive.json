@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-13T17:37:07.489047+00:00",
+  "task": {
+    "task_id": "vmas-football-2v2",
+    "description": "VMAS 2v2 Continuous Physics Soccer (Team vs. Team, symmetric obs=40, act=2)",
+    "agents_per_team": 2,
+    "obs_dim": 40,
+    "action_dim": 2,
+    "matches_per_pair": 8,
+    "env_spec_version": "vmas==1.5.2"
+  },
+  "featured_video": "videos/comp_football_featured.mp4",
+  "featured_label": "VMAS-AI-Pro (Blue) 1 \u2013 0 VMAS-AI-Medium (Red)",
+  "leaderboard": [
+    {
+      "team_id": "vmas_ai_pro",
+      "name": "VMAS-AI-Pro",
+      "impl": "VMAS-Official",
+      "info_class": "Scripted AI",
+      "notes": "Official VMAS Football AgentPolicy (speed=1.0, decision=1.0, precision=1.0).",
+      "wins": 16,
+      "draws": 16,
+      "losses": 0,
+      "goals_for": 16,
+      "goals_against": 0,
+      "elo": 1104.3,
+      "matches": 32,
+      "win_rate": 75.0,
+      "goal_diff": 16,
+      "rank": 1
+    },
+    {
+      "team_id": "vmas_ai_med",
+      "name": "VMAS-AI-Medium",
+      "impl": "VMAS-Official",
+      "info_class": "Scripted AI",
+      "notes": "Official VMAS Football AgentPolicy (strength=0.65 calibrated anchor).",
+      "wins": 7,
+      "draws": 19,
+      "losses": 6,
+      "goals_for": 7,
+      "goals_against": 6,
+      "elo": 1007.5,
+      "matches": 32,
+      "win_rate": 51.6,
+      "goal_diff": 1,
+      "rank": 2
+    },
+    {
+      "team_id": "ball_chaser",
+      "name": "BallChaser-2v2",
+      "impl": "Built-in",
+      "info_class": "Heuristic",
+      "notes": "Greedy direct ball-chaser heuristic (both agents sprint toward ball).",
+      "wins": 3,
+      "draws": 22,
+      "losses": 7,
+      "goals_for": 3,
+      "goals_against": 7,
+      "elo": 975.0,
+      "matches": 32,
+      "win_rate": 43.8,
+      "goal_diff": -4,
+      "rank": 3
+    },
+    {
+      "team_id": "vmas_ai_easy",
+      "name": "VMAS-AI-Easy",
+      "impl": "VMAS-Official",
+      "info_class": "Scripted AI",
+      "notes": "Official VMAS Football AgentPolicy (strength=0.35 calibrated anchor).",
+      "wins": 0,
+      "draws": 27,
+      "losses": 5,
+      "goals_for": 0,
+      "goals_against": 5,
+      "elo": 960.6,
+      "matches": 32,
+      "win_rate": 42.2,
+      "goal_diff": -5,
+      "rank": 4
+    },
+    {
+      "team_id": "random_2v2",
+      "name": "Random-2v2",
+      "impl": "Built-in",
+      "info_class": "Heuristic",
+      "notes": "Uniform random continuous actions in [-1, 1]^2 (lower-bound anchor).",
+      "wins": 0,
+      "draws": 24,
+      "losses": 8,
+      "goals_for": 0,
+      "goals_against": 8,
+      "elo": 952.6,
+      "matches": 32,
+      "win_rate": 37.5,
+      "goal_diff": -8,
+      "rank": 5
+    }
+  ],
+  "head_to_head": {
+    "vmas_ai_pro": {
+      "vmas_ai_med": {
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      "vmas_ai_easy": {
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      "ball_chaser": {
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      },
+      "random_2v2": {
+        "wins": 4,
+        "draws": 4,
+        "losses": 0
+      }
+    },
+    "vmas_ai_med": {
+      "vmas_ai_pro": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 4
+      },
+      "vmas_ai_easy": {
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      },
+      "ball_chaser": {
+        "wins": 3,
+        "draws": 3,
+        "losses": 2
+      },
+      "random_2v2": {
+        "wins": 3,
+        "draws": 5,
+        "losses": 0
+      }
+    },
+    "vmas_ai_easy": {
+      "vmas_ai_pro": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 4
+      },
+      "vmas_ai_med": {
+        "wins": 0,
+        "draws": 7,
+        "losses": 1
+      },
+      "ball_chaser": {
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      "random_2v2": {
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      }
+    },
+    "ball_chaser": {
+      "vmas_ai_pro": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 4
+      },
+      "vmas_ai_med": {
+        "wins": 2,
+        "draws": 3,
+        "losses": 3
+      },
+      "vmas_ai_easy": {
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      "random_2v2": {
+        "wins": 1,
+        "draws": 7,
+        "losses": 0
+      }
+    },
+    "random_2v2": {
+      "vmas_ai_pro": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 4
+      },
+      "vmas_ai_med": {
+        "wins": 0,
+        "draws": 5,
+        "losses": 3
+      },
+      "vmas_ai_easy": {
+        "wins": 0,
+        "draws": 8,
+        "losses": 0
+      },
+      "ball_chaser": {
+        "wins": 0,
+        "draws": 7,
+        "losses": 1
+      }
+    }
+  }
+}
