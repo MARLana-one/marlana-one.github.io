@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-13T16:59:34.042271+00:00",
+  "generated_at": "2026-12-13T17:56:13.087647+00:00",
   "tasks": {
     "halfcheetah-2x3": {
       "task_id": "halfcheetah-2x3",
@@ -2442,7 +2442,66 @@
         "rank": 3
       }
     ],
-    "ant-2x4": [],
+    "ant-2x4": [
+      {
+        "run_id": "ant-2x4_e369f533",
+        "created_at": "2026-12-13T17:56:13.067979+00:00",
+        "task_id": "ant-2x4",
+        "method_name": "HARL-HASAC-500k",
+        "info_class": "CTDE",
+        "model_based": false,
+        "parameter_sharing": false,
+        "declared_training_steps": 500000,
+        "privileged_obs": "global_state",
+        "privileged_reward": "centralized",
+        "critic_type": "centralized_asym_ac",
+        "communication": "none",
+        "regime": "off_policy",
+        "tuning_mode": "per_env",
+        "hyperparams": {
+          "source": "PKU-MARL/HARL",
+          "algo": "hasac",
+          "hidden_sizes": [
+            256,
+            256
+          ],
+          "lr": 0.001,
+          "gamma": 0.99,
+          "n_rollout_threads": 4,
+          "batch_size": 2200,
+          "buffer_size": 1000000,
+          "n_step": 5,
+          "polyak": 0.005,
+          "update_per_train": 1,
+          "auto_alpha": false,
+          "alpha": 0.2,
+          "use_valuenorm": false,
+          "use_huber_loss": false
+        },
+        "train_wall_time_s": null,
+        "train_hardware": null,
+        "track": "track1",
+        "code_link": "https://github.com/PKU-MARL/HARL",
+        "notes": "Official PKU-MARL HARL HASAC runner on MARLana One.",
+        "is_recurrent": false,
+        "env_spec_version": "gymnasium-robotics==1.4.2|mujoco==4.1.0|gymnasium==1.4.0",
+        "bench_p95_ms": 0.011,
+        "iqm": 2503.968,
+        "iqm_ci_low": 1874.43,
+        "iqm_ci_high": 2613.959,
+        "mean": 2151.092,
+        "median": 2568.882,
+        "std": 818.867,
+        "num_copies": 3,
+        "episodes_per_copy": 16,
+        "total_episodes": 48,
+        "video_url": "videos/ant-2x4_e369f533.mp4",
+        "checkpoint_url": "checkpoints/ant-2x4_e369f533.zip",
+        "curve_auc": null,
+        "training_curve": null,
+        "rank": 1
+      }
+    ],
     "walker2d-2x3": [
       {
         "run_id": "walker2d-2x3_2b1ce959",
