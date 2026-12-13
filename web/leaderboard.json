@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-12T21:05:45.732160+00:00",
+  "generated_at": "2026-12-13T16:59:34.042271+00:00",
   "tasks": {
     "halfcheetah-2x3": {
       "task_id": "halfcheetah-2x3",
@@ -1262,117 +1262,6 @@
         "rank": 8
       },
       {
-        "run_id": "halfcheetah-2x3_1a5c22bb",
-        "created_at": "2026-12-07T14:25:51.926270+00:00",
-        "task_id": "halfcheetah-2x3",
-        "method_name": "HAPPO-500k",
-        "info_class": "CTDE",
-        "model_based": false,
-        "parameter_sharing": false,
-        "declared_training_steps": 500000,
-        "privileged_obs": "global_state",
-        "privileged_reward": "centralized",
-        "critic_type": "centralized_asym_ac",
-        "communication": "none",
-        "regime": "on_policy",
-        "tuning_mode": "fixed_suite",
-        "hyperparams": {
-          "lr": 0.0003,
-          "hidden_dim": 128,
-          "num_envs": 8,
-          "rollout_len": 500,
-          "ppo_epochs": 5,
-          "num_minibatches": 2,
-          "clip_eps": 0.2,
-          "entropy_coef": 0.005,
-          "gamma": 0.99,
-          "gae_lambda": 0.95
-        },
-        "train_wall_time_s": null,
-        "train_hardware": null,
-        "track": "track1",
-        "code_link": "examples/train_ppo.py",
-        "notes": "Sequential-update heterogeneous-agent PPO with centralized critic.",
-        "is_recurrent": false,
-        "env_spec_version": "gymnasium-robotics==1.4.2|mujoco==4.1.0|gymnasium==1.4.0",
-        "bench_p95_ms": 0.008,
-        "iqm": 2074.112,
-        "iqm_ci_low": 1746.74,
-        "iqm_ci_high": 2537.53,
-        "mean": 2114.279,
-        "median": 2096.4,
-        "std": 356.478,
-        "num_copies": 3,
-        "episodes_per_copy": 16,
-        "total_episodes": 48,
-        "video_url": "videos/halfcheetah-2x3_1a5c22bb.mp4",
-        "checkpoint_url": "checkpoints/halfcheetah-2x3_1a5c22bb.zip",
-        "curve_auc": 1353.005,
-        "training_curve": {
-          "verified": false,
-          "max_step": 500000,
-          "auc": 1353.005,
-          "points": [
-            {
-              "step": 0,
-              "return_mean": -0.035,
-              "return_std": 0.026
-            },
-            {
-              "step": 52000,
-              "return_mean": 122.638,
-              "return_std": 140.696
-            },
-            {
-              "step": 104000,
-              "return_mean": 328.123,
-              "return_std": 253.27
-            },
-            {
-              "step": 156000,
-              "return_mean": 934.033,
-              "return_std": 485.567
-            },
-            {
-              "step": 208000,
-              "return_mean": 1470.254,
-              "return_std": 428.079
-            },
-            {
-              "step": 260000,
-              "return_mean": 1751.682,
-              "return_std": 281.922
-            },
-            {
-              "step": 312000,
-              "return_mean": 1978.148,
-              "return_std": 316.397
-            },
-            {
-              "step": 364000,
-              "return_mean": 1947.352,
-              "return_std": 216.341
-            },
-            {
-              "step": 416000,
-              "return_mean": 2062.258,
-              "return_std": 251.842
-            },
-            {
-              "step": 468000,
-              "return_mean": 2169.749,
-              "return_std": 315.227
-            },
-            {
-              "step": 500000,
-              "return_mean": 2153.792,
-              "return_std": 365.193
-            }
-          ]
-        },
-        "rank": 9
-      },
-      {
         "run_id": "halfcheetah-2x3_8677c402",
         "created_at": "2026-12-06T15:06:41.864561+00:00",
         "task_id": "halfcheetah-2x3",
@@ -1481,7 +1370,7 @@
             }
           ]
         },
-        "rank": 10
+        "rank": 9
       },
       {
         "run_id": "halfcheetah-2x3_edfd122b",
@@ -1570,7 +1459,7 @@
             }
           ]
         },
-        "rank": 11
+        "rank": 10
       },
       {
         "run_id": "halfcheetah-2x3_b39190d1",
@@ -1681,7 +1570,7 @@
             }
           ]
         },
-        "rank": 12
+        "rank": 11
       },
       {
         "run_id": "halfcheetah-2x3_c7e51542",
@@ -1838,7 +1727,7 @@
             }
           ]
         },
-        "rank": 13
+        "rank": 12
       },
       {
         "run_id": "halfcheetah-2x3_4bb5dd37",
@@ -1880,7 +1769,7 @@
         "checkpoint_url": "checkpoints/halfcheetah-2x3_4bb5dd37.zip",
         "curve_auc": null,
         "training_curve": null,
-        "rank": 14
+        "rank": 13
       }
     ],
     "halfcheetah-6x1": [
