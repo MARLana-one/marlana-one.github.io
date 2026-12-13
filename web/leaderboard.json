@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2",
-  "generated_at": "2026-12-12T20:33:19.347589+00:00",
+  "generated_at": "2026-12-12T21:05:45.732160+00:00",
   "tasks": {
     "halfcheetah-2x3": {
       "task_id": "halfcheetah-2x3",
@@ -880,6 +880,166 @@
         "rank": 5
       },
       {
+        "run_id": "halfcheetah-2x3_b199eb4e",
+        "created_at": "2026-12-12T21:05:45.718180+00:00",
+        "task_id": "halfcheetah-2x3",
+        "method_name": "HARL-MATD3-500k",
+        "info_class": "CTDE",
+        "model_based": false,
+        "parameter_sharing": false,
+        "declared_training_steps": 500000,
+        "privileged_obs": "global_state",
+        "privileged_reward": "centralized",
+        "critic_type": "centralized_asym_ac",
+        "communication": "none",
+        "regime": "off_policy",
+        "tuning_mode": "fixed_suite",
+        "hyperparams": {
+          "source": "PKU-MARL/HARL",
+          "algo": "matd3",
+          "hidden_sizes": [
+            128,
+            128
+          ],
+          "lr": 0.0005,
+          "gamma": 0.99,
+          "n_rollout_threads": 4,
+          "batch_size": 1000,
+          "buffer_size": 1000000,
+          "n_step": 1,
+          "polyak": 0.005,
+          "update_per_train": 1
+        },
+        "train_wall_time_s": null,
+        "train_hardware": null,
+        "track": "track1",
+        "code_link": "https://github.com/PKU-MARL/HARL",
+        "notes": "Official PKU-MARL HARL MATD3 runner on MARLana One.",
+        "is_recurrent": false,
+        "env_spec_version": "gymnasium-robotics==1.4.2|mujoco==4.1.0|gymnasium==1.4.0",
+        "bench_p95_ms": 0.006,
+        "iqm": 2285.444,
+        "iqm_ci_low": 1389.444,
+        "iqm_ci_high": 6246.739,
+        "mean": 3055.11,
+        "median": 1534.473,
+        "std": 2258.796,
+        "num_copies": 3,
+        "episodes_per_copy": 16,
+        "total_episodes": 48,
+        "video_url": "videos/halfcheetah-2x3_b199eb4e.mp4",
+        "checkpoint_url": "checkpoints/halfcheetah-2x3_b199eb4e.zip",
+        "curve_auc": 2136.835,
+        "training_curve": {
+          "verified": false,
+          "max_step": 505000,
+          "auc": 2136.835,
+          "points": [
+            {
+              "step": 30000,
+              "return_mean": -100.025,
+              "return_std": 319.904
+            },
+            {
+              "step": 55000,
+              "return_mean": 554.977,
+              "return_std": 200.622
+            },
+            {
+              "step": 80000,
+              "return_mean": 919.396,
+              "return_std": 298.256
+            },
+            {
+              "step": 105000,
+              "return_mean": 1243.932,
+              "return_std": 603.845
+            },
+            {
+              "step": 130000,
+              "return_mean": 1192.592,
+              "return_std": 485.504
+            },
+            {
+              "step": 155000,
+              "return_mean": 1492.25,
+              "return_std": 879.636
+            },
+            {
+              "step": 180000,
+              "return_mean": 2063.555,
+              "return_std": 1459.484
+            },
+            {
+              "step": 205000,
+              "return_mean": 2361.439,
+              "return_std": 1747.625
+            },
+            {
+              "step": 230000,
+              "return_mean": 2397.095,
+              "return_std": 1705.926
+            },
+            {
+              "step": 255000,
+              "return_mean": 2424.174,
+              "return_std": 1750.267
+            },
+            {
+              "step": 280000,
+              "return_mean": 2245.823,
+              "return_std": 1505.532
+            },
+            {
+              "step": 305000,
+              "return_mean": 2475.923,
+              "return_std": 1779.935
+            },
+            {
+              "step": 330000,
+              "return_mean": 2650.123,
+              "return_std": 1893.637
+            },
+            {
+              "step": 355000,
+              "return_mean": 2754.998,
+              "return_std": 2009.017
+            },
+            {
+              "step": 380000,
+              "return_mean": 2759.232,
+              "return_std": 1961.126
+            },
+            {
+              "step": 405000,
+              "return_mean": 2818.588,
+              "return_std": 2028.803
+            },
+            {
+              "step": 430000,
+              "return_mean": 2863.802,
+              "return_std": 2073.274
+            },
+            {
+              "step": 455000,
+              "return_mean": 2943.352,
+              "return_std": 2161.617
+            },
+            {
+              "step": 480000,
+              "return_mean": 2944.108,
+              "return_std": 2116.966
+            },
+            {
+              "step": 505000,
+              "return_mean": 3089.027,
+              "return_std": 2295.494
+            }
+          ]
+        },
+        "rank": 6
+      },
+      {
         "run_id": "halfcheetah-2x3_cdefe8e7",
         "created_at": "2026-12-07T14:52:15.389467+00:00",
         "task_id": "halfcheetah-2x3",
@@ -988,7 +1148,7 @@
             }
           ]
         },
-        "rank": 6
+        "rank": 7
       },
       {
         "run_id": "halfcheetah-2x3_df24a689",
@@ -1099,7 +1259,7 @@
             }
           ]
         },
-        "rank": 7
+        "rank": 8
       },
       {
         "run_id": "halfcheetah-2x3_1a5c22bb",
@@ -1210,7 +1370,7 @@
             }
           ]
         },
-        "rank": 8
+        "rank": 9
       },
       {
         "run_id": "halfcheetah-2x3_8677c402",
@@ -1321,7 +1481,7 @@
             }
           ]
         },
-        "rank": 9
+        "rank": 10
       },
       {
         "run_id": "halfcheetah-2x3_edfd122b",
@@ -1410,7 +1570,7 @@
             }
           ]
         },
-        "rank": 10
+        "rank": 11
       },
       {
         "run_id": "halfcheetah-2x3_b39190d1",
@@ -1521,7 +1681,164 @@
             }
           ]
         },
-        "rank": 11
+        "rank": 12
+      },
+      {
+        "run_id": "halfcheetah-2x3_c7e51542",
+        "created_at": "2026-12-12T20:38:44.436834+00:00",
+        "task_id": "halfcheetah-2x3",
+        "method_name": "HARL-MAPPO-500k",
+        "info_class": "CTDE",
+        "model_based": false,
+        "parameter_sharing": false,
+        "declared_training_steps": 500000,
+        "privileged_obs": "global_state",
+        "privileged_reward": "centralized",
+        "critic_type": "centralized_asym_ac",
+        "communication": "none",
+        "regime": "on_policy",
+        "tuning_mode": "fixed_suite",
+        "hyperparams": {
+          "source": "PKU-MARL/HARL",
+          "algo": "mappo",
+          "hidden_sizes": [
+            128,
+            128
+          ],
+          "lr": 0.0005,
+          "gamma": 0.99,
+          "n_rollout_threads": 4,
+          "ppo_epoch": 5,
+          "clip_param": 0.2
+        },
+        "train_wall_time_s": null,
+        "train_hardware": null,
+        "track": "track1",
+        "code_link": "https://github.com/PKU-MARL/HARL",
+        "notes": "Official PKU-MARL HARL MAPPO runner on MARLana One.",
+        "is_recurrent": false,
+        "env_spec_version": "gymnasium-robotics==1.4.2|mujoco==4.1.0|gymnasium==1.4.0",
+        "bench_p95_ms": 0.007,
+        "iqm": 763.647,
+        "iqm_ci_low": 677.067,
+        "iqm_ci_high": 813.573,
+        "mean": 690.986,
+        "median": 775.704,
+        "std": 207.337,
+        "num_copies": 3,
+        "episodes_per_copy": 16,
+        "total_episodes": 48,
+        "video_url": "videos/halfcheetah-2x3_c7e51542.mp4",
+        "checkpoint_url": "checkpoints/halfcheetah-2x3_c7e51542.zip",
+        "curve_auc": 618.089,
+        "training_curve": {
+          "verified": false,
+          "max_step": 480000,
+          "auc": 618.089,
+          "points": [
+            {
+              "step": 24000,
+              "return_mean": 372.573,
+              "return_std": 19.947
+            },
+            {
+              "step": 48000,
+              "return_mean": 932.842,
+              "return_std": 137.846
+            },
+            {
+              "step": 72000,
+              "return_mean": 800.469,
+              "return_std": 445.069
+            },
+            {
+              "step": 96000,
+              "return_mean": 869.945,
+              "return_std": 558.45
+            },
+            {
+              "step": 120000,
+              "return_mean": 816.242,
+              "return_std": 456.383
+            },
+            {
+              "step": 144000,
+              "return_mean": 496.102,
+              "return_std": 222.962
+            },
+            {
+              "step": 168000,
+              "return_mean": 472.979,
+              "return_std": 229.536
+            },
+            {
+              "step": 192000,
+              "return_mean": 544.449,
+              "return_std": 233.198
+            },
+            {
+              "step": 216000,
+              "return_mean": 469.331,
+              "return_std": 145.743
+            },
+            {
+              "step": 240000,
+              "return_mean": 509.985,
+              "return_std": 141.295
+            },
+            {
+              "step": 264000,
+              "return_mean": 574.632,
+              "return_std": 210.562
+            },
+            {
+              "step": 288000,
+              "return_mean": 561.41,
+              "return_std": 129.014
+            },
+            {
+              "step": 312000,
+              "return_mean": 599.648,
+              "return_std": 196.772
+            },
+            {
+              "step": 336000,
+              "return_mean": 569.797,
+              "return_std": 146.923
+            },
+            {
+              "step": 360000,
+              "return_mean": 592.976,
+              "return_std": 126.857
+            },
+            {
+              "step": 384000,
+              "return_mean": 612.195,
+              "return_std": 114.128
+            },
+            {
+              "step": 408000,
+              "return_mean": 634.941,
+              "return_std": 165.404
+            },
+            {
+              "step": 432000,
+              "return_mean": 597.092,
+              "return_std": 42.793
+            },
+            {
+              "step": 456000,
+              "return_mean": 573.647,
+              "return_std": 96.132
+            },
+            {
+              "step": 480000,
+              "return_mean": 657.448,
+              "return_std": 69.655
+            }
+          ]
+        },
+        "rank": 13
       },
       {
         "run_id": "halfcheetah-2x3_4bb5dd37",
@@ -1563,7 +1880,7 @@
         "checkpoint_url": "checkpoints/halfcheetah-2x3_4bb5dd37.zip",
         "curve_auc": null,
         "training_curve": null,
-        "rank": 12
+        "rank": 14
       }
     ],
     "halfcheetah-6x1": [
