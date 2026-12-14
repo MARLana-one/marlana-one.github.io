@@ -847,6 +847,22 @@
     min-width: 0;
   }
 
+  .h2h-table th, .h2h-table td {
+    padding: 8px 6px;
+    font-size: 11px;
+  }
+
+  .h2h-table th {
+    white-space: normal;
+    line-height: 1.2;
+    font-size: 10.5px;
+  }
+
+  .h2h-table td:first-child, .h2h-table th:first-child {
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+
   .card-header {
     display: flex;
     align-items: baseline;
@@ -1452,7 +1468,7 @@
           <div style="font-family:var(--font-serif);font-size:20px;font-weight:400;color:var(--ink-primary);margin-bottom:4px;">Head-to-Head Matchup Matrix</div>
           <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:12px;">Row team W-D-L record vs. Column team (side-swapped)</div>
           <div class="table-wrap" style="border:1px solid var(--rule);">
-            <table style="min-width:0;width:100%;">
+            <table class="h2h-table" style="min-width:0;width:100%;">
               <thead id="compH2HHead"></thead>
               <tbody id="compH2HBody"></tbody>
             </table>
