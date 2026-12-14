@@ -237,21 +237,26 @@
     background: var(--bg-bar);
     border-top: 1px solid var(--rule);
     border-bottom: 1px solid var(--rule);
-    padding: 0 12px;
+    padding: 6px 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
+    gap: 6px 10px;
+    font-size: 11.5px;
   }
 
   .control-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 5px 0;
+    gap: 4px;
+    padding: 0;
+  }
+
+  .filter-sep {
+    border-left: 1px solid var(--rule);
+    padding-left: 8px;
   }
 
   .control-label {
@@ -264,12 +269,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 3px 10px;
+    padding: 3px 7px;
     border-radius: 0;
     border: 1px solid var(--rule-chip);
     background: var(--bg-white);
     color: var(--ink-primary);
-    font-size: 11.5px;
+    font-size: 11px;
+    line-height: 1.2;
     transition: border-color 120ms ease, background-color 120ms ease;
   }
 
@@ -317,13 +323,14 @@
   }
 
   .task-select {
-    height: 30px;
-    padding: 0 10px;
+    height: 25px;
+    max-width: 185px;
+    padding: 0 8px;
     border: 1px solid var(--rule);
     background: var(--bg-white);
     color: var(--ink-primary);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
     border-radius: 0;
   }
 
@@ -837,6 +844,7 @@
   .chart-card {
     padding: 22px 24px;
     border-right: 1px solid var(--rule);
+    min-width: 0;
   }
 
   .card-header {
@@ -912,6 +920,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-width: 0;
   }
 
   .rollout-title {
@@ -1126,7 +1135,7 @@
     <!-- 3. Compact Single-Row Task & Filter Bar -->
     <div id="leaderboardPage">
     <div class="control-bar">
-      <div class="control-group" style="padding: 0; gap: 8px;">
+      <div class="control-group" style="gap: 6px;">
         <div class="control-group" id="familyFilterWrap" style="display: none;">
           <span class="control-label">Env:</span>
           <div class="control-group" id="familyFilters"></div>
@@ -1134,16 +1143,16 @@
         <div class="task-tabs" id="taskTabs" role="tablist" aria-label="Benchmark Tasks"></div>
         <select class="task-select" id="taskSelect" aria-label="Select Benchmark Task" style="display: none;"></select>
       </div>
-      <div class="control-group" style="gap: 12px; flex-wrap: wrap;">
+      <div class="control-group" style="gap: 8px; flex-wrap: wrap;">
         <div class="control-group" role="group" aria-label="Filter by Training Budget">
           <span class="control-label">Budget:</span>
           <div class="control-group" id="budgetFilters"></div>
         </div>
-        <div class="control-group" role="group" aria-label="Filter by Training Paradigm">
+        <div class="control-group filter-sep" role="group" aria-label="Filter by Training Paradigm">
           <span class="control-label">Paradigm:</span>
           <div class="control-group" id="infoFilters"></div>
         </div>
-        <div class="control-group" role="group" aria-label="Filter by Tuning Mode">
+        <div class="control-group filter-sep" role="group" aria-label="Filter by Tuning Mode">
           <span class="control-label">Tuning:</span>
           <div class="control-group" id="tuningFilters"></div>
         </div>
@@ -1415,63 +1424,63 @@
         </div>
       </div>
 
-      <div class="visual-row" style="border-top:none;">
-        <div class="chart-card" style="padding: 18px 20px;">
-          <div style="font-family:var(--font-serif);font-size:17px;color:var(--ink-primary);margin-bottom:10px;">Team-vs-Team Elo Ladder</div>
-          <div class="table-wrap" style="border:1px solid var(--border);">
+      <div class="table-wrap">
+        <table style="min-width:0;width:100%;">
+          <thead>
+            <tr>
+              <th style="width:48px;">Rank</th>
+              <th>Team</th>
+              <th class="col-hide-sm">Impl</th>
+              <th class="col-hide-sm">Paradigm</th>
+              <th style="text-align:right;">Elo</th>
+              <th style="text-align:center;">W-D-L</th>
+              <th style="text-align:right;" class="col-hide-sm">Win %</th>
+              <th style="text-align:right;">GD</th>
+            </tr>
+          </thead>
+          <tbody id="compLeaderboardBody">
+            <tr><td colspan="8" class="empty-state">Loading competitive tournament…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 10px 20px; border-top: 1px solid var(--rule); background: var(--bg-paper); font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
+        Every pair plays equal games as <strong>Blue</strong> and <strong>Red</strong> on deterministic kickoff seeds (300 steps/match, kickoff reset on goal). Submit a 2-agent ONNX team via <code>uv run python examples/run_competitive.py --onnx-team "MyTeam=path/to/policies"</code>.
+      </div>
+
+      <div class="visual-row">
+        <div class="chart-card" style="padding: 20px 22px;">
+          <div style="font-family:var(--font-serif);font-size:20px;font-weight:400;color:var(--ink-primary);margin-bottom:4px;">Head-to-Head Matchup Matrix</div>
+          <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:12px;">Row team W-D-L record vs. Column team (side-swapped)</div>
+          <div class="table-wrap" style="border:1px solid var(--rule);">
             <table style="min-width:0;width:100%;">
-              <thead>
-                <tr>
-                  <th style="width:44px;">Rank</th>
-                  <th>Team</th>
-                  <th class="col-hide-sm">Impl</th>
-                  <th class="col-hide-sm">Paradigm</th>
-                  <th style="text-align:right;">Elo</th>
-                  <th style="text-align:center;">W-D-L</th>
-                  <th style="text-align:right;" class="col-hide-sm">Win %</th>
-                  <th style="text-align:right;">GD</th>
-                </tr>
-              </thead>
-              <tbody id="compLeaderboardBody">
-                <tr><td colspan="8" class="empty-state">Loading competitive tournament…</td></tr>
-              </tbody>
+              <thead id="compH2HHead"></thead>
+              <tbody id="compH2HBody"></tbody>
             </table>
-          </div>
-          <div style="margin-top:12px;font-size:12px;color:var(--ink-muted);line-height:1.5;">
-            Every pair plays an equal number of games as <strong>Blue</strong> and <strong>Red</strong> on deterministic kickoff seeds (300 steps/match, kickoff reset on goal). External teams submit a 2-agent ONNX bundle via <code>uv run python examples/run_competitive.py --onnx-team "MyTeam=path/to/policies"</code>.
           </div>
         </div>
 
         <div class="rollout-card">
-          <h3 class="rollout-title">Featured Match</h3>
-          <div class="rollout-method" id="compFeaturedLabel">Loading featured match…</div>
-          <div class="rollout-frame" id="compVideoFrame">
-            <div class="rollout-empty">No match video loaded</div>
+          <div>
+            <h3 class="rollout-title">Featured Match</h3>
+            <div class="rollout-method" id="compFeaturedLabel">Loading featured match…</div>
+            <div class="rollout-frame" id="compVideoFrame">
+              <div class="rollout-empty">No match video loaded</div>
+            </div>
           </div>
-          <div class="meta-grid" style="margin-top:12px;">
+          <div class="meta-grid" style="margin-top:14px;grid-template-columns:1fr 1fr 1fr;">
             <div class="meta-cell">
               <span class="meta-label">Environment</span>
-              <span class="meta-val" id="compEnvVersion">vmas</span>
+              <span class="meta-val" id="compEnvVersion" style="white-space:nowrap;">vmas</span>
             </div>
             <div class="meta-cell">
               <span class="meta-label">Format</span>
-              <span class="meta-val">2v2 · 300 steps</span>
+              <span class="meta-val" style="white-space:nowrap;">2v2 · 300 steps</span>
             </div>
             <div class="meta-cell">
               <span class="meta-label">Games / Pair</span>
-              <span class="meta-val" id="compMatchesPerPair">—</span>
+              <span class="meta-val" id="compMatchesPerPair" style="white-space:nowrap;">—</span>
             </div>
           </div>
-        </div>
-      </div>
-
-      <div style="padding: 18px 20px; border-top: 1px solid var(--border);">
-        <div style="font-family:var(--font-serif);font-size:16px;font-weight:600;color:var(--ink-primary);margin-bottom:8px;">Head-to-Head Matchup Matrix <span style="font-family:var(--font-sans);font-size:11.5px;font-weight:400;color:var(--ink-muted);margin-left:6px;">(Row team W-D-L vs. Column team)</span></div>
-        <div class="table-wrap" style="border:1px solid var(--border);">
-          <table style="min-width:0;width:100%;">
-            <thead id="compH2HHead"></thead>
-            <tbody id="compH2HBody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -2786,7 +2795,7 @@
 
     const rows = data.leaderboard || [];
     if (envVer && data.task?.env_spec_version) envVer.textContent = data.task.env_spec_version;
-    if (mpp && data.task?.matches_per_pair) mpp.textContent = `${data.task.matches_per_pair} (side-swapped)`;
+    if (mpp && data.task?.matches_per_pair) mpp.textContent = `${data.task.matches_per_pair} / pair`;
     if (featLabel) featLabel.textContent = data.featured_label || 'Top-2 Showcase Match';
     if (vidFrame) {
       if (data.featured_video) {
