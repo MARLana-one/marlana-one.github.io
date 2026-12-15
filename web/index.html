@@ -1102,6 +1102,39 @@
       display: none;
     }
   }
+
+  /* ---------- Robot Arena (blind A/B human preference) ---------- */
+  .arena-body { padding: 18px 20px 22px; }
+  .arena-task { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 12px; }
+  .arena-task-name { font-family: var(--font-serif); font-size: 18px; color: var(--ink-primary); }
+  .arena-goal { font-size: 12.5px; color: var(--ink-secondary); }
+  .arena-goal strong { color: var(--ink-primary); }
+  .arena-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
+  .arena-vs { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .arena-card { position: relative; border: 2px solid var(--rule); background: var(--bg-rollout); transition: border-color .15s, transform .15s; }
+  .arena-card video { display: block; width: 100%; aspect-ratio: 640 / 368; object-fit: cover; background: var(--bg-rollout); }
+  .arena-card .arena-letter { position: absolute; top: 8px; left: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; background: var(--ink-primary); color: var(--bg-white); padding: 3px 9px; }
+  .arena-card.picked { border-color: var(--accent-sage); transform: translateY(-2px); }
+  .arena-card.lost { opacity: .72; }
+  .arena-reveal { min-height: 44px; padding: 8px 10px; background: var(--bg-paper); border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-secondary); }
+  .arena-reveal .m { font-weight: 700; color: var(--ink-primary); font-size: 13px; }
+  .arena-reveal .hidden-name { font-family: var(--font-mono); color: var(--ink-muted); letter-spacing: .08em; }
+  .arena-actions { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; margin-top: 14px; }
+  .arena-actions .btn { justify-content: center; padding: 10px 14px; font-size: 13px; }
+  .arena-actions kbd { font-family: var(--font-mono); font-size: 10.5px; border: 1px solid currentColor; padding: 0 4px; margin-left: 6px; opacity: .6; }
+  .arena-status { margin-top: 12px; min-height: 20px; font-size: 12.5px; color: var(--ink-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .arena-status .agree { color: #224a4a; font-weight: 600; }
+  .arena-status .disagree { color: #8a2b20; font-weight: 600; }
+  .arena-lb-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 14px 20px 8px; border-top: 1px solid var(--rule); }
+  .arena-lb-head h3 { font-family: var(--font-serif); font-size: 17px; color: var(--ink-primary); }
+  #arenaLbTable { min-width: 560px; }
+  @media (max-width: 720px) {
+    .arena-pair { grid-template-columns: minmax(0, 1fr); }
+    .arena-vs { text-align: center; }
+    .arena-actions { grid-template-columns: 1fr 1fr; }
+    .arena-actions .tie { grid-column: 1 / -1; order: 3; }
+    .arena-actions kbd { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -1120,6 +1153,7 @@
         <button class="view-btn" id="navCompetitiveBtn" type="button">Competitive</button>
         <button class="view-btn" id="navFieldMapBtn" type="button">Field Map</button>
         <button class="view-btn" id="navMethodologyBtn" type="button">Methodology</button>
+        <button class="view-btn" id="navArenaBtn" type="button">Arena</button>
       </div>
       <button class="btn btn-secondary" id="topCiteBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
@@ -1575,6 +1609,43 @@
           <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">4. Budget Tiers &amp; Implementations</h3>
           <p style="margin:0;">Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Budget tiers (<code>100–150k</code>, <code>500k</code>, <code>≥1M</code>) are exclusive and default to a single budget tier. <code>Built-in</code> rows use a single fixed default config across all tasks, while <code>PKU-HARL</code> rows run the authors' official codebase (with per-env tuned runs badged explicitly).</p>
         </div>
+      </div>
+    </section>
+
+    <section class="leaderboard-section" id="arenaSection" style="display: none; margin-top: 8px;" aria-label="Robot Arena">
+      <div class="table-toolbar">
+        <div class="toolbar-left">
+          <h2 class="toolbar-title">Robot Arena</h2>
+          <span class="toolbar-meta">Two rollouts of the same task, method names hidden. Pick the one that looks better.</span>
+        </div>
+        <div class="toolbar-right"><span class="toolbar-meta" id="arenaTotal"></span></div>
+      </div>
+      <div class="arena-body">
+        <div class="arena-task">
+          <span class="arena-task-name" id="arenaTaskName">Loading a matchup…</span>
+          <span class="arena-goal" id="arenaGoal"></span>
+        </div>
+        <div class="arena-pair">
+          <figure class="arena-card" id="arenaCardA"><span class="arena-letter">A</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
+          <div class="arena-vs">vs</div>
+          <figure class="arena-card" id="arenaCardB"><span class="arena-letter">B</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
+        </div>
+        <div class="arena-actions">
+          <button class="btn btn-secondary" type="button" data-vote="a">A looks better <kbd>←</kbd></button>
+          <button class="btn btn-secondary tie" type="button" data-vote="tie">Can't tell <kbd>↓</kbd></button>
+          <button class="btn btn-secondary" type="button" data-vote="b">B looks better <kbd>→</kbd></button>
+        </div>
+        <div class="arena-status" id="arenaStatus"></div>
+      </div>
+      <div class="arena-lb-head">
+        <h3>Human Preference Elo</h3>
+        <span class="toolbar-meta">Ratings from every vote (start 1000, K=24), shown next to each run's benchmark rank</span>
+      </div>
+      <div class="table-wrap">
+        <table id="arenaLbTable">
+          <thead><tr><th>Task</th><th style="text-align:right;">#</th><th>Method</th><th style="text-align:right;">Human Elo</th><th style="text-align:center;">W-T-L</th><th style="text-align:right;">Benchmark rank</th><th style="text-align:right;">IQM</th></tr></thead>
+          <tbody id="arenaLbBody"><tr><td colspan="7" class="empty-state">No votes yet. Be the first.</td></tr></tbody>
+        </table>
       </div>
     </section>
   </main>
@@ -2784,6 +2855,8 @@
   const competitiveSection = document.getElementById('competitiveSection');
   const fieldMapSection = document.getElementById('fieldMapSection');
   const methodologySection = document.getElementById('methodologySection');
+  const navArenaBtn = document.getElementById('navArenaBtn');
+  const arenaSection = document.getElementById('arenaSection');
 
   let COMP_DATA = null;
   async function loadCompetitive() {
@@ -2866,10 +2939,149 @@
     }
   }
 
+
+  // ---------- Robot Arena: blind A/B votes -> human-preference Elo (Cloudflare Worker + D1) ----------
+  const ARENA_API = 'https://marlana-arena.marlana-one.workers.dev';
+  const ARENA_GOALS = {
+    halfcheetah: 'Run forward as fast as possible.',
+    ant: 'Walk forward fast without flipping over.',
+    walker2d: 'Walk forward without falling.',
+    hopper: 'Hop forward without falling.',
+    'mpe-simple-spread': 'Cover every landmark while avoiding collisions.',
+    'mpe-simple-reference': 'Each agent reaches the landmark its partner describes.',
+    'vmas-balance': 'Carry the package to the goal without dropping it.',
+    'vmas-transport': 'Push the heavy box to the goal together.',
+    lbf: 'Collect all the food; some items need agents to lift together.',
+  };
+  const arenaGoal = (task) => {
+    const key = Object.keys(ARENA_GOALS).find((k) => task === k || task.startsWith(k + '-') || task.startsWith(k));
+    return key ? ARENA_GOALS[key] : '';
+  };
+  const arena = { match: null, voted: false, busy: false, entered: false };
+  const arenaEl = (id) => document.getElementById(id);
+
+  function arenaSetCard(card, src) {
+    card.classList.remove('picked', 'lost');
+    const v = card.querySelector('video');
+    v.src = new URL(src, window.location.href).href;
+    v.play().catch(() => {});
+    card.querySelector('figcaption').innerHTML = '<span class="hidden-name">METHOD HIDDEN</span>';
+  }
+
+  async function arenaLoadMatch() {
+    if (arena.busy) return;
+    arena.busy = true; arena.voted = false;
+    arenaEl('arenaStatus').textContent = '';
+    document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; });
+    try {
+      const r = await fetch(`${ARENA_API}/match`, { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      arena.match = await r.json();
+      arenaEl('arenaTaskName').textContent = arena.match.description || arena.match.task;
+      const goal = arenaGoal(arena.match.task);
+      arenaEl('arenaGoal').innerHTML = goal ? `Goal: <strong>${esc(goal)}</strong>` : '';
+      arenaSetCard(arenaEl('arenaCardA'), arena.match.a.video_url);
+      arenaSetCard(arenaEl('arenaCardB'), arena.match.b.video_url);
+    } catch (err) {
+      arenaEl('arenaTaskName').textContent = 'The Arena is offline right now.';
+      arenaEl('arenaStatus').textContent = `Could not load a matchup (${err.message}).`;
+    } finally {
+      arena.busy = false;
+    }
+  }
+
+  function arenaReveal(card, info, won) {
+    if (won === true) card.classList.add('picked');
+    if (won === false) card.classList.add('lost');
+    card.querySelector('figcaption').innerHTML = info
+      ? `<div class="m">${esc(info.method)}</div><div class="mono-cell">Benchmark #${info.rank} · IQM ${Number(info.iqm).toFixed(1)} · ${Number(info.steps || 0).toLocaleString()} steps</div>`
+      : '<span class="hidden-name">run no longer listed</span>';
+  }
+
+  async function arenaVote(result) {
+    if (!arena.match || arena.voted || arena.busy) return;
+    arena.busy = true;
+    document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = true; });
+    try {
+      const r = await fetch(`${ARENA_API}/vote`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: arena.match.token, result }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        arenaEl('arenaStatus').textContent = data.error || `Vote failed (HTTP ${r.status}).`;
+        if (r.status === 425) { document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; }); }
+        return;
+      }
+      arena.voted = true;
+      arenaReveal(arenaEl('arenaCardA'), data.a, result === 'tie' ? null : result === 'a');
+      arenaReveal(arenaEl('arenaCardB'), data.b, result === 'tie' ? null : result === 'b');
+      let verdict = '';
+      if (data.a && data.b && result !== 'tie') {
+        const pick = result === 'a' ? data.a : data.b;
+        const other = result === 'a' ? data.b : data.a;
+        verdict = pick.iqm >= other.iqm
+          ? '<span class="agree">You agreed with the benchmark.</span>'
+          : '<span class="disagree">You disagreed with the benchmark: your pick scores lower.</span>';
+      }
+      arenaEl('arenaStatus').innerHTML = `${verdict} <span>Vote #${Number(data.total_votes).toLocaleString()} recorded.</span>
+        <button class="btn btn-primary" type="button" id="arenaNextBtn">Next matchup <kbd>Space</kbd></button>`;
+      arenaEl('arenaNextBtn').addEventListener('click', arenaLoadMatch);
+      arenaLoadBoard();
+    } catch (err) {
+      arenaEl('arenaStatus').textContent = `Vote failed (${err.message}).`;
+      document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; });
+    } finally {
+      arena.busy = false;
+    }
+  }
+
+  async function arenaLoadBoard() {
+    try {
+      const r = await fetch(`${ARENA_API}/leaderboard`);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.json();
+      arenaEl('arenaTotal').textContent = `${Number(data.total_votes).toLocaleString()} votes so far`;
+      const rows = [];
+      for (const [task, list] of Object.entries(data.tasks || {})) {
+        list.forEach((x, i) => rows.push(`<tr>
+          <td class="mono-cell" style="font-size:11.5px;">${i === 0 ? esc(task) : ''}</td>
+          <td class="mono-cell" style="text-align:right;">${i + 1}</td>
+          <td><span class="method-name">${esc(x.method)}</span></td>
+          <td class="mono-cell" style="text-align:right;font-weight:700;color:var(--ink-primary);">${Number(x.elo).toFixed(0)}</td>
+          <td class="mono-cell" style="text-align:center;">${x.wins}-${x.ties}-${x.losses}</td>
+          <td class="mono-cell" style="text-align:right;">#${x.benchmark_rank}</td>
+          <td class="mono-cell" style="text-align:right;">${Number(x.iqm).toFixed(1)}</td></tr>`));
+      }
+      if (rows.length) arenaEl('arenaLbBody').innerHTML = rows.join('');
+    } catch (err) { /* keep the empty state */ }
+  }
+
+  function arenaKeys(e) {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); arenaVote('a'); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); arenaVote('b'); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); arenaVote('tie'); }
+    else if (e.key === ' ' && arena.voted) { e.preventDefault(); arenaLoadMatch(); }
+  }
+  document.querySelectorAll('#arenaSection [data-vote]').forEach((b) =>
+    b.addEventListener('click', () => arenaVote(b.dataset.vote)));
+
+  function arenaEnter() {
+    document.addEventListener('keydown', arenaKeys);
+    if (!arena.entered) { arena.entered = true; arenaLoadMatch(); arenaLoadBoard(); }
+    else document.querySelectorAll('#arenaSection video').forEach((v) => v.play().catch(() => {}));
+  }
+  function arenaLeave() {
+    document.removeEventListener('keydown', arenaKeys);
+    document.querySelectorAll('#arenaSection video').forEach((v) => v.pause());
+  }
+
   function pageFromHash() {
     if (window.location.hash === '#competitive') return 'competitive';
     if (window.location.hash === '#field-map') return 'field-map';
     if (window.location.hash === '#methodology') return 'methodology';
+    if (window.location.hash === '#arena') return 'arena';
     return 'leaderboard';
   }
 
@@ -2877,7 +3089,11 @@
     const isComp = page === 'competitive';
     const isMap = page === 'field-map';
     const isMethod = page === 'methodology';
-    const isBoard = !isComp && !isMap && !isMethod;
+    const isArena = page === 'arena';
+    const isBoard = !isComp && !isMap && !isMethod && !isArena;
+    if (navArenaBtn) navArenaBtn.classList.toggle('active', isArena);
+    if (arenaSection) arenaSection.style.display = isArena ? 'block' : 'none';
+    if (isArena) arenaEnter(); else arenaLeave();
     if (navLeaderboardBtn) navLeaderboardBtn.classList.toggle('active', isBoard);
     if (navCompetitiveBtn) navCompetitiveBtn.classList.toggle('active', isComp);
     if (navFieldMapBtn) navFieldMapBtn.classList.toggle('active', isMap);
@@ -2889,7 +3105,7 @@
     if (isComp) loadCompetitive();
     if (isMap) renderFieldMap();
     if (pushHash) {
-      const targetHash = isComp ? '#competitive' : (isMap ? '#field-map' : (isMethod ? '#methodology' : ''));
+      const targetHash = isComp ? '#competitive' : (isMap ? '#field-map' : (isMethod ? '#methodology' : (isArena ? '#arena' : '')));
       if (window.location.hash !== targetHash) {
         history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
       }
@@ -2899,6 +3115,7 @@
   if (navCompetitiveBtn) navCompetitiveBtn.addEventListener('click', () => setPage('competitive'));
   if (navFieldMapBtn) navFieldMapBtn.addEventListener('click', () => setPage('field-map'));
   if (navMethodologyBtn) navMethodologyBtn.addEventListener('click', () => setPage('methodology'));
+  if (navArenaBtn) navArenaBtn.addEventListener('click', () => setPage('arena'));
   window.addEventListener('hashchange', () => setPage(pageFromHash(), false));
   setPage(pageFromHash(), false);
 
