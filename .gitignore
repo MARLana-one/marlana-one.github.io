@@ -8,3 +8,5 @@ build/
 .DS_Store
 MUJOCO_LOG.TXT
 policies_local/
+marketing/queue/
+.env.marketing
