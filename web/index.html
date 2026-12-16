@@ -1111,16 +1111,56 @@
   .arena-goal strong { color: var(--ink-primary); }
   .arena-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; }
   .arena-vs { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
-  .arena-card { position: relative; border: 2px solid var(--rule); background: var(--bg-rollout); transition: border-color .15s, transform .15s; }
-  .arena-card video { display: block; width: 100%; aspect-ratio: 640 / 368; object-fit: cover; background: var(--bg-rollout); }
+  .arena-card { position: relative; margin: 0; overflow: hidden; border: 2px solid var(--rule); background: var(--bg-rollout); cursor: pointer; outline: none;
+    transition: border-color .2s, transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s, opacity .3s, filter .3s; -webkit-tap-highlight-color: transparent; }
+  .arena-card:not(.done):hover, .arena-card:not(.done):focus-visible { border-color: var(--ink-primary); transform: translateY(-4px); box-shadow: 0 12px 26px rgba(30, 30, 30, .14); }
+  .arena-card:not(.done):active { transform: translateY(-1px) scale(.985); }
+  .arena-card.done { cursor: default; }
+  .arena-hint { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(.85); opacity: 0; pointer-events: none;
+    background: rgba(20, 22, 22, .78); color: #fff; font-family: var(--font-mono); font-size: 13px; font-weight: 600; letter-spacing: .06em; padding: 9px 16px;
+    transition: opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1); }
+  .arena-card:not(.done):hover .arena-hint, .arena-card:not(.done):focus-visible .arena-hint { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .arena-badge { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--accent-sage); color: #fff; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    letter-spacing: .05em; padding: 5px 11px; opacity: 0; transform: scale(.2) rotate(-14deg); pointer-events: none; }
+  .arena-card.picked .arena-badge { animation: arenaBadge .5s .12s cubic-bezier(.2,1.7,.4,1) forwards; }
+  .arena-card.picked { border-color: var(--accent-sage); animation: arenaWin .6s cubic-bezier(.2,1.3,.4,1) forwards; }
+  .arena-card.lost { animation: arenaLose .5s ease forwards; }
+  .arena-card.tied { animation: arenaTie .5s ease; }
+  .arena-card.leaving { opacity: 0; transform: scale(.96); transition: opacity .18s, transform .18s; }
+  .arena-card.enter-a { animation: arenaInA .45s cubic-bezier(.2,.9,.3,1) both; }
+  .arena-card.enter-b { animation: arenaInB .45s .06s cubic-bezier(.2,.9,.3,1) both; }
+  .arena-ripple { position: absolute; z-index: 1; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(99, 142, 131, .5); pointer-events: none; animation: arenaRipple .65s ease-out forwards; }
+  .arena-reveal .reveal-in { animation: arenaFadeUp .4s .25s ease both; }
+  @keyframes arenaWin { 0% { transform: translateY(-4px) scale(1); } 40% { transform: translateY(-6px) scale(1.05); } 100% { transform: translateY(-4px) scale(1.025); box-shadow: 0 0 0 4px rgba(99, 142, 131, .28), 0 16px 32px rgba(30, 30, 30, .16); } }
+  @keyframes arenaLose { to { transform: scale(.955); opacity: .55; filter: grayscale(.75); } }
+  @keyframes arenaTie { 25% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } 75% { transform: rotate(-.6deg); } }
+  @keyframes arenaBadge { to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+  @keyframes arenaRipple { to { transform: scale(14); opacity: 0; } }
+  @keyframes arenaFadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes arenaInA { from { opacity: 0; transform: translateX(-28px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes arenaInB { from { opacity: 0; transform: translateX(28px) scale(.97); } to { opacity: 1; transform: none; } }
+  .arena-next { position: relative; overflow: hidden; }
+  .arena-next-fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, .75); transform-origin: left; animation: arenaCountdown 6s linear forwards; }
+  .arena-status:hover .arena-next-fill { animation-play-state: paused; }
+  @keyframes arenaCountdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .arena-card, .arena-card * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    .arena-next-fill { animation-duration: 6s !important; }
+  }
+  /* 640x368 rollouts carry a STEP/RET HUD in the top ~34px: crop it off so the return can't give the answer away */
+  .arena-card video { display: block; width: 100%; aspect-ratio: 640 / 328; object-fit: cover; object-position: center; background: var(--bg-rollout); pointer-events: none; }
+  .arena-card video.has-hud { object-position: center bottom; }
   .arena-card .arena-letter { position: absolute; top: 8px; left: 8px; font-family: var(--font-mono); font-weight: 600; font-size: 13px; background: var(--ink-primary); color: var(--bg-white); padding: 3px 9px; }
   .arena-card.picked { border-color: var(--accent-sage); transform: translateY(-2px); }
   .arena-card.lost { opacity: .72; }
   .arena-reveal { min-height: 44px; padding: 8px 10px; background: var(--bg-paper); border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-secondary); }
   .arena-reveal .m { font-weight: 700; color: var(--ink-primary); font-size: 13px; }
   .arena-reveal .hidden-name { font-family: var(--font-mono); color: var(--ink-muted); letter-spacing: .08em; }
-  .arena-actions { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; margin-top: 14px; }
-  .arena-actions .btn { justify-content: center; padding: 10px 14px; font-size: 13px; }
+  .arena-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 16px; margin-top: 16px; }
+  .arena-actions .arena-howto { font-size: 13px; color: var(--ink-secondary); }
+  .arena-actions .arena-howto strong { color: var(--ink-primary); }
+  .arena-actions .btn { justify-content: center; padding: 8px 14px; font-size: 12.5px; }
+  .arena-actions .kbd-hint kbd { margin-left: 2px; }
   .arena-actions kbd { font-family: var(--font-mono); font-size: 10.5px; border: 1px solid currentColor; padding: 0 4px; margin-left: 6px; opacity: .6; }
   .arena-status { margin-top: 12px; min-height: 20px; font-size: 12.5px; color: var(--ink-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .arena-status .agree { color: #224a4a; font-weight: 600; }
@@ -1131,8 +1171,6 @@
   @media (max-width: 720px) {
     .arena-pair { grid-template-columns: minmax(0, 1fr); }
     .arena-vs { text-align: center; }
-    .arena-actions { grid-template-columns: 1fr 1fr; }
-    .arena-actions .tie { grid-column: 1 / -1; order: 3; }
     .arena-actions kbd { display: none; }
   }
 </style>
@@ -1626,14 +1664,13 @@
           <span class="arena-goal" id="arenaGoal"></span>
         </div>
         <div class="arena-pair">
-          <figure class="arena-card" id="arenaCardA"><span class="arena-letter">A</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
+          <figure class="arena-card" id="arenaCardA" data-pick="a" role="button" tabindex="0" aria-label="Pick robot A"><span class="arena-letter">A</span><span class="arena-badge">✓ YOUR PICK</span><span class="arena-hint">PICK A</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
           <div class="arena-vs">vs</div>
-          <figure class="arena-card" id="arenaCardB"><span class="arena-letter">B</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
+          <figure class="arena-card" id="arenaCardB" data-pick="b" role="button" tabindex="0" aria-label="Pick robot B"><span class="arena-letter">B</span><span class="arena-badge">✓ YOUR PICK</span><span class="arena-hint">PICK B</span><video muted loop playsinline autoplay preload="auto"></video><figcaption class="arena-reveal"><span class="hidden-name">METHOD HIDDEN</span></figcaption></figure>
         </div>
         <div class="arena-actions">
-          <button class="btn btn-secondary" type="button" data-vote="a">A looks better <kbd>←</kbd></button>
+          <span class="arena-howto"><strong>Click the robot that does it better.</strong> <span class="kbd-hint">Or use <kbd>←</kbd> <kbd>→</kbd></span></span>
           <button class="btn btn-secondary tie" type="button" data-vote="tie">Can't tell <kbd>↓</kbd></button>
-          <button class="btn btn-secondary" type="button" data-vote="b">B looks better <kbd>→</kbd></button>
         </div>
         <div class="arena-status" id="arenaStatus"></div>
       </div>
@@ -2960,29 +2997,44 @@
   const arena = { match: null, voted: false, busy: false, entered: false };
   const arenaEl = (id) => document.getElementById(id);
 
-  function arenaSetCard(card, src) {
-    card.classList.remove('picked', 'lost');
+  const ARENA_MIN_VIEW_MS = 2700;   // the Worker rejects votes faster than 2.5 s after /match
+  const arenaSleep = (ms) => new Promise((res) => setTimeout(res, ms));
+  const arenaCards = () => [arenaEl('arenaCardA'), arenaEl('arenaCardB')];
+  const arenaSetTie = (on) => document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = !on; });
+
+  function arenaSetCard(card, src, enterCls) {
+    card.classList.remove('picked', 'lost', 'tied', 'done', 'leaving', 'enter-a', 'enter-b');
+    card.querySelectorAll('.arena-ripple').forEach((x) => x.remove());
     const v = card.querySelector('video');
+    v.classList.remove('has-hud');
+    v.onloadedmetadata = () => v.classList.toggle('has-hud', Math.abs(v.videoWidth / v.videoHeight - 640 / 368) < 0.02);
     v.src = new URL(src, window.location.href).href;
     v.play().catch(() => {});
     card.querySelector('figcaption').innerHTML = '<span class="hidden-name">METHOD HIDDEN</span>';
+    void card.offsetWidth;            // restart the entrance animation
+    card.classList.add(enterCls);
   }
 
   async function arenaLoadMatch() {
     if (arena.busy) return;
     arena.busy = true; arena.voted = false;
     arenaEl('arenaStatus').textContent = '';
-    document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; });
     try {
-      const r = await fetch(`${ARENA_API}/match`, { cache: 'no-store' });
+      const fetching = fetch(`${ARENA_API}/match`, { cache: 'no-store' });
+      if (arena.match) { arenaCards().forEach((c) => c.classList.add('leaving')); await arenaSleep(190); }
+      const r = await fetching;
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       arena.match = await r.json();
+      arena.shownAt = performance.now();
       arenaEl('arenaTaskName').textContent = arena.match.description || arena.match.task;
       const goal = arenaGoal(arena.match.task);
       arenaEl('arenaGoal').innerHTML = goal ? `Goal: <strong>${esc(goal)}</strong>` : '';
-      arenaSetCard(arenaEl('arenaCardA'), arena.match.a.video_url);
-      arenaSetCard(arenaEl('arenaCardB'), arena.match.b.video_url);
+      arenaSetCard(arenaEl('arenaCardA'), arena.match.a.video_url, 'enter-a');
+      arenaSetCard(arenaEl('arenaCardB'), arena.match.b.video_url, 'enter-b');
+      arenaSetTie(true);
     } catch (err) {
+      arena.match = null;
+      arenaCards().forEach((c) => c.classList.remove('leaving'));
       arenaEl('arenaTaskName').textContent = 'The Arena is offline right now.';
       arenaEl('arenaStatus').textContent = `Could not load a matchup (${err.message}).`;
     } finally {
@@ -2990,19 +3042,45 @@
     }
   }
 
-  function arenaReveal(card, info, won) {
-    if (won === true) card.classList.add('picked');
-    if (won === false) card.classList.add('lost');
-    card.querySelector('figcaption').innerHTML = info
-      ? `<div class="m">${esc(info.method)}</div><div class="mono-cell">Benchmark #${info.rank} · IQM ${Number(info.iqm).toFixed(1)} · ${Number(info.steps || 0).toLocaleString()} steps</div>`
-      : '<span class="hidden-name">run no longer listed</span>';
+  function arenaRipple(card, evt) {
+    const box = card.getBoundingClientRect();
+    const dot = document.createElement('span');
+    dot.className = 'arena-ripple';
+    const x = evt && evt.clientX ? evt.clientX - box.left : box.width / 2;
+    const y = evt && evt.clientY ? evt.clientY - box.top : box.height / 2;
+    dot.style.left = `${x}px`; dot.style.top = `${y}px`;
+    card.appendChild(dot);
+    dot.addEventListener('animationend', () => dot.remove());
   }
 
-  async function arenaVote(result) {
+  // Optimistic: animate the pick right away, then send the vote (waiting out the minimum view time if needed).
+  function arenaShowPick(result, evt) {
+    const [A, B] = arenaCards();
+    [A, B].forEach((c) => { c.classList.remove('enter-a', 'enter-b'); c.classList.add('done'); });
+    if (result === 'tie') { A.classList.add('tied'); B.classList.add('tied'); return; }
+    const win = result === 'a' ? A : B, lose = result === 'a' ? B : A;
+    arenaRipple(win, evt);
+    win.classList.add('picked'); lose.classList.add('lost');
+  }
+  function arenaUndoPick() {
+    arenaCards().forEach((c) => c.classList.remove('picked', 'lost', 'tied', 'done'));
+    arenaSetTie(true);
+  }
+
+  function arenaReveal(card, info) {
+    card.querySelector('figcaption').innerHTML = info
+      ? `<div class="reveal-in"><div class="m">${esc(info.method)}</div><div class="mono-cell">Benchmark #${info.rank} · IQM ${Number(info.iqm).toFixed(1)} · ${Number(info.steps || 0).toLocaleString()} steps</div></div>`
+      : '<span class="hidden-name reveal-in">run no longer listed</span>';
+  }
+
+  async function arenaVote(result, evt) {
     if (!arena.match || arena.voted || arena.busy) return;
-    arena.busy = true;
-    document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = true; });
+    arena.busy = true; arena.voted = true;
+    arenaSetTie(false);
+    arenaShowPick(result, evt);
     try {
+      const wait = ARENA_MIN_VIEW_MS - (performance.now() - (arena.shownAt || 0));
+      if (wait > 0) { arenaEl('arenaStatus').textContent = 'Locking in your pick…'; await arenaSleep(wait); }
       const r = await fetch(`${ARENA_API}/vote`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token: arena.match.token, result }),
@@ -3010,12 +3088,11 @@
       const data = await r.json();
       if (!r.ok) {
         arenaEl('arenaStatus').textContent = data.error || `Vote failed (HTTP ${r.status}).`;
-        if (r.status === 425) { document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; }); }
+        if (r.status === 425) { arena.voted = false; arenaUndoPick(); }
         return;
       }
-      arena.voted = true;
-      arenaReveal(arenaEl('arenaCardA'), data.a, result === 'tie' ? null : result === 'a');
-      arenaReveal(arenaEl('arenaCardB'), data.b, result === 'tie' ? null : result === 'b');
+      arenaReveal(arenaEl('arenaCardA'), data.a);
+      arenaReveal(arenaEl('arenaCardB'), data.b);
       let verdict = '';
       if (data.a && data.b && result !== 'tie') {
         const pick = result === 'a' ? data.a : data.b;
@@ -3025,12 +3102,15 @@
           : '<span class="disagree">You disagreed with the benchmark: your pick scores lower.</span>';
       }
       arenaEl('arenaStatus').innerHTML = `${verdict} <span>Vote #${Number(data.total_votes).toLocaleString()} recorded.</span>
-        <button class="btn btn-primary" type="button" id="arenaNextBtn">Next matchup <kbd>Space</kbd></button>`;
+        <button class="btn btn-primary arena-next" type="button" id="arenaNextBtn">Next matchup <kbd>Space</kbd><span class="arena-next-fill"></span></button>`;
       arenaEl('arenaNextBtn').addEventListener('click', arenaLoadMatch);
+      arenaEl('arenaStatus').querySelector('.arena-next-fill').addEventListener('animationend', () => {
+        if (arena.voted && !document.hidden && arenaSection.style.display !== 'none') arenaLoadMatch();
+      });
       arenaLoadBoard();
     } catch (err) {
       arenaEl('arenaStatus').textContent = `Vote failed (${err.message}).`;
-      document.querySelectorAll('#arenaSection [data-vote]').forEach((b) => { b.disabled = false; });
+      arena.voted = false; arenaUndoPick();
     } finally {
       arena.busy = false;
     }
@@ -3059,6 +3139,7 @@
 
   function arenaKeys(e) {
     if (e.target.closest('input, textarea, select')) return;
+    if (e.target.closest('.arena-card') && (e.key === 'Enter' || e.key === ' ') && !arena.voted) { e.preventDefault(); arenaVote(e.target.closest('.arena-card').dataset.pick); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); arenaVote('a'); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); arenaVote('b'); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); arenaVote('tie'); }
@@ -3066,6 +3147,8 @@
   }
   document.querySelectorAll('#arenaSection [data-vote]').forEach((b) =>
     b.addEventListener('click', () => arenaVote(b.dataset.vote)));
+  document.querySelectorAll('#arenaSection .arena-card').forEach((c) =>
+    c.addEventListener('click', (e) => arenaVote(c.dataset.pick, e)));
 
   function arenaEnter() {
     document.addEventListener('keydown', arenaKeys);
