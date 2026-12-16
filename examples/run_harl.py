@@ -35,6 +35,15 @@ from marl_arena.curves import TrainingCurveLogger
 from marl_arena.export import export_per_agent_onnx
 from marl_arena.tasks import get_task, make_env
 
+# Optional extra task registrations (e.g. single-agent baselines), also picked up by subprocess envs
+import importlib as _importlib
+import os as _os
+import sys as _sys
+
+_sys.path.insert(0, str(Path(__file__).parent))
+for _mod in filter(None, _os.environ.get("MARLANA_EXTRA_TASKS", "").split(",")):
+    _importlib.import_module(_mod)
+
 
 # ---------------------------------------------------------------------------
 # Thin HARL-compatible environment wrapper around MARLana One's `make_env`
