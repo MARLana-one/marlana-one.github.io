@@ -1143,6 +1143,7 @@
   .arena-next-fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, .75); transform-origin: left; animation: arenaCountdown 6s linear forwards; }
   .arena-status:hover .arena-next-fill { animation-play-state: paused; }
   @keyframes arenaCountdown { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (hover: none) and (pointer: coarse) { .arena-howto .kbd-hint { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     .arena-card, .arena-card * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     .arena-next-fill { animation-duration: 6s !important; }
@@ -2987,6 +2988,8 @@
 
   // ---------- Robot Arena: blind A/B votes -> human-preference Elo (Cloudflare Worker + D1) ----------
   const ARENA_API = 'https://marlana-arena.marlana-one.workers.dev';
+  // A link like ?task=halfcheetah-2x3#arena (from a Short or post) opens on that task's robots first.
+  let arenaFirstTask = new URLSearchParams(window.location.search).get('task');
   const ARENA_GOALS = {
     halfcheetah: 'Run forward as fast as possible.',
     ant: 'Walk forward fast without flipping over.',
@@ -3028,7 +3031,9 @@
     arena.busy = true; arena.voted = false;
     arenaEl('arenaStatus').textContent = '';
     try {
-      const fetching = fetch(`${ARENA_API}/match`, { cache: 'no-store' });
+      const q = arenaFirstTask ? `?task=${encodeURIComponent(arenaFirstTask)}` : '';
+      arenaFirstTask = null;
+      const fetching = fetch(`${ARENA_API}/match${q}`, { cache: 'no-store' });
       if (arena.match) { arenaCards().forEach((c) => c.classList.add('leaving')); await arenaSleep(190); }
       const r = await fetching;
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
