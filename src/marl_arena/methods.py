@@ -267,3 +267,10 @@ def method_slug(method_name: str) -> str | None:
     """Tutorial slug for a leaderboard entry name such as ``HARL-HASAC-1M``, or None."""
     m = _NAME_RE.match(method_name)
     return m.group(1).lower() if m else None
+
+# Characters rendered by marketing/characters.py: slug -> (name, what the character says about the method).
+CAST: dict[str, tuple[str, str]] = {
+    "masac": ("The Smuggler", "Never bets everything on one card. Keeps every good option in hand for as long as it can."),
+    "happo": ("The Commander", "The crew moves one at a time, and each one watches what the last one did."),
+    "qmix": ("The Mystic", "Everyone's potion goes into the pot, and none of them may ever make the mix worse."),
+}

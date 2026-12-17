@@ -24,47 +24,51 @@
 <link rel="icon" type="image/png" href="./assets/marlana_one_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-paper: #fffdf0;
-    --bg-bar: #eeeee2;
-    --bg-head: #eeeee3;
+    --bg-paper: #ffffff;
+    --bg-bar: #eff1f4;
+    --bg-head: #ffffff;
     --bg-white: #ffffff;
-    --bg-code: #f6f6eb;
-    --bg-dark: #080909;
+    --bg-code: #f4f5f7;
+    --bg-dark: #17181a;
     --bg-dark-tab: #1c1d1d;
     --bg-dark-code: #272828;
-    --bg-rollout: #080b09;
+    --bg-rollout: #17181a;
     --bg-closing: #090a0a;
 
-    --ink-primary: #080808;
-    --ink-secondary: #62625c;
-    --ink-lead: #626966;
-    --ink-sub: #69706b;
-    --ink-muted: #777777;
+    --ink-primary: #17181a;
+    --ink-secondary: #4b4f57;
+    --ink-lead: #2c3036;
+    --ink-sub: #5b6069;
+    --ink-muted: #666b75;
     --ink-axis: #6f7572;
     --ink-line-num: #999999;
 
-    --rule: #cccccc;
-    --rule-chip: #d0d0c6;
-    --rule-switch: #d1d1c6;
-    --rule-footer: #dddddd;
-    --rule-dark: #303330;
+    --rule: #d9dce1;
+    --rule-chip: #cfd3d9;
+    --rule-switch: #ffffff;
+    --rule-footer: #d9dce1;
+    --rule-dark: #34373c;
 
-    --accent-sage: #638e83;
-    --accent-copy: #658e82;
-    --accent-link: #699184;
+    --accent-sage: #1f62bd;
+    --accent-copy: #f58c29;
+    --accent-link: #1f62bd;
+    --accent-teal: #f58c29;
+    --border: #d9dce1;
+    --surface: #ffffff;
 
     --series-mappo: #326868;
     --series-ippo: #754d27;
     --series-random: #bf3928;
     --rollout-disc: #b63c2e;
 
-    --font-serif-hero: 'Newsreader', Georgia, serif;
-    --font-serif: 'Times New Roman', Times, serif;
-    --font-sans: Arial, Helvetica, sans-serif;
-    --font-mono: 'Roboto Mono', monospace;
+    --font-serif-hero: 'Archivo', Arial, sans-serif;
+    --font-serif: 'Archivo', Arial, sans-serif;
+    --font-sans: 'Archivo', Arial, sans-serif;
+    --font-mono: 'Archivo', Arial, sans-serif;
+    --font-code: 'Roboto Mono', monospace;
   }
 
   *, *::before, *::after {
@@ -657,11 +661,11 @@
   }
 
   .run-row:hover {
-    background: #f8f6ea;
+    background: #f4f7fb;
   }
 
   .run-row.selected {
-    background: #f2f0e3;
+    background: #fff4e8;
   }
 
   .run-row.selected td:first-child {
@@ -1150,9 +1154,9 @@
   .arena-card.leaving { opacity: 0; transform: scale(.96); transition: opacity .18s, transform .18s; }
   .arena-card.enter-a { animation: arenaInA .45s cubic-bezier(.2,.9,.3,1) both; }
   .arena-card.enter-b { animation: arenaInB .45s .06s cubic-bezier(.2,.9,.3,1) both; }
-  .arena-ripple { position: absolute; z-index: 1; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(99, 142, 131, .5); pointer-events: none; animation: arenaRipple .65s ease-out forwards; }
+  .arena-ripple { position: absolute; z-index: 1; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(31, 98, 189, .5); pointer-events: none; animation: arenaRipple .65s ease-out forwards; }
   .arena-reveal .reveal-in { animation: arenaFadeUp .4s .25s ease both; }
-  @keyframes arenaWin { 0% { transform: translateY(-4px) scale(1); } 40% { transform: translateY(-6px) scale(1.05); } 100% { transform: translateY(-4px) scale(1.025); box-shadow: 0 0 0 4px rgba(99, 142, 131, .28), 0 16px 32px rgba(30, 30, 30, .16); } }
+  @keyframes arenaWin { 0% { transform: translateY(-4px) scale(1); } 40% { transform: translateY(-6px) scale(1.05); } 100% { transform: translateY(-4px) scale(1.025); box-shadow: 0 0 0 4px rgba(31, 98, 189, .28), 0 16px 32px rgba(30, 30, 30, .16); } }
   @keyframes arenaLose { to { transform: scale(.955); opacity: .55; filter: grayscale(.75); } }
   @keyframes arenaTie { 25% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } 75% { transform: rotate(-.6deg); } }
   @keyframes arenaBadge { to { opacity: 1; transform: scale(1) rotate(-3deg); } }
@@ -1205,6 +1209,76 @@
     .arena-vs { text-align: center; }
     .arena-actions kbd { display: none; }
   }
+  .hero-cta { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .hero-cta .btn, .landing-more .btn { text-decoration: none; height: 40px; padding: 0 18px; }
+  .landing { padding: 26px 0 10px; }
+  .landing-stats { font-size: 15px; color: var(--ink-secondary); margin-bottom: 22px; }
+  .landing-stats b { color: var(--ink-primary); font-size: 22px; font-weight: 750; margin-right: 4px; }
+  .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 3px solid var(--ink-primary); }
+  .feature { display: block; padding: 18px 22px 20px 0; color: var(--ink-primary); text-decoration: none; }
+  .feature + .feature { padding-left: 22px; border-left: 1px solid var(--rule); }
+  .feature h2 { font-size: 19px; font-weight: 750; letter-spacing: -.01em; margin-bottom: 8px; }
+  .feature p { font-size: 14.5px; line-height: 1.5; color: var(--ink-secondary); margin-bottom: 12px; }
+  .feature span { font-size: 14px; font-weight: 600; color: var(--accent-link); }
+  .feature:hover span { text-decoration: underline; }
+  .landing-h { font-size: 25px; font-weight: 750; letter-spacing: -.02em; margin: 38px 0 10px; }
+  .leaders { border-top: 3px solid var(--ink-primary); }
+  .leaders table { min-width: 0; font-size: 15px; }
+  .leaders a { color: var(--ink-primary); text-underline-offset: 3px; }
+  .leaders td:first-child a { font-weight: 600; }
+  .landing-more { margin-top: 18px; display: flex; gap: 10px; }
+  @media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } .feature:nth-child(3) { padding-left: 0; border-left: 0; } }
+  @media (max-width: 560px) { .features { grid-template-columns: 1fr; } .feature + .feature { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); } }
+  /* Look: built around our own robots. White page, one typeface, blue and orange from the robot's two brains. */
+  html { font-size: 14px; }
+  table, .mono-cell, .iqm-val, .iqm-ci, .spec-val, .col-rank { font-variant-numeric: tabular-nums; }
+  code, pre, .code-box, .task-select { font-family: var(--font-code); }
+  .topbar { height: 58px; border-bottom: 0; }
+  .brand { display: inline-flex; color: var(--ink-primary); }
+  .topbar .view-switch { border: 0; gap: 2px; }
+  .topbar .view-btn { background: none; padding: 8px 10px; font-size: 14px; color: var(--ink-primary); text-decoration: none; border-bottom: 3px solid transparent; }
+  .topbar .view-btn:hover { border-color: var(--rule); }
+  .topbar .view-btn.active { background: none; color: var(--ink-primary); font-weight: 700; border-color: var(--accent-copy); }
+  .topbar .btn svg { display: none; }
+  .btn { font-weight: 600; font-size: 14px; height: 36px; }
+  #topCiteBtn { border-color: transparent; font-weight: 400; padding: 0 6px; }
+  .hero { position: relative; padding: 0; background: #8fc1e3; overflow: hidden; }
+  .hero-video { display: block; width: 100%; height: clamp(360px, 37.5vw, 560px); object-fit: cover; object-position: 60% 50%; }
+  .hero-text { position: absolute; left: max(20px, calc(50% - 587px)); top: clamp(18px, 2.6vw, 40px); max-width: 720px; }
+  .hero-title { font-weight: 750; font-stretch: 108%; font-size: clamp(27px, 3.1vw, 44px); line-height: 1.06; letter-spacing: -.02em; max-width: 17.5em; }
+  .hero-lead { font-size: 17px; line-height: 1.35; margin-top: 10px; max-width: 30em; }
+  body.subpage .hero { display: none; }
+  #leaderboardPage { padding-top: 22px; }
+  .control-bar { border: 0; background: none; padding: 0 0 6px; font-size: 13px; }
+  .control-label { font-size: 13px; }
+  .chip { font-size: 13px; padding: 5px 9px; border-color: transparent; background: none; }
+  .chip:hover { background: var(--bg-bar); border-color: transparent; }
+  .leaderboard-section, .visual-row { border-left: 0; border-right: 0; }
+  .leaderboard-section { border-top: 3px solid var(--ink-primary); }
+  .table-toolbar { padding: 14px 0; border-bottom: 0; }
+  .toolbar-title { font-size: 25px; font-weight: 750; letter-spacing: -.02em; }
+  .toolbar-meta { font-size: 13px; }
+  table { font-size: 14px; }
+  thead th { font-weight: 500; border-bottom: 1px solid var(--ink-primary); padding: 8px 12px; }
+  .col-rank { font-size: 21px; font-weight: 750; color: var(--ink-primary); }
+  .method-name { font-size: 15px; }
+  .iqm-val { font-size: 16px; }
+  .iqm-ci { font-size: 12px; }
+  .card-title, .rollout-title { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .rollout-method { color: #b9c0ca; font-size: 13px; }
+  .chart-card { padding-left: 0; }
+  .arena-task-name, .arena-lb-head h3 { font-weight: 700; }
+  .task-links { font-size: 14px; }
+  .btn-sage { color: var(--ink-primary); font-weight: 600; }
+  @media (max-width: 1080px) { .topbar { height: auto; flex-wrap: wrap; padding: 10px 20px; gap: 4px 16px; } .topbar-right { flex-wrap: wrap; } .topbar .view-switch { flex-wrap: wrap; margin-left: -10px; } }
+  @media (max-width: 720px) {
+    .hero { display: flex; flex-direction: column; background: #fff; }
+    .hero-text { position: static; padding: 0 20px; }
+    .hero-text { order: 1; padding: 16px 20px 6px; }
+    .hero-video { order: 0; }
+    .hero-video { height: 250px; object-position: 70% 50%; }
+    .col-rank { font-size: 16px !important; }
+  }
 </style>
 </head>
 <body>
@@ -1212,10 +1286,9 @@
   <!-- 1. Top Navigation Bar -->
   <header class="topbar">
     <div class="topbar-left">
-      <span class="live-status">
-        <span class="live-dot"></span>
-        <span id="liveStatusText">Loading...</span>
-      </span>
+      <a class="brand" href="./" aria-label="MARLana One home"><svg width="222" height="23" viewBox="0 0 348 36" fill="currentColor" role="img" aria-label="MARLana One dot-matrix wordmark">
+          <circle cx="3" cy="3" r="1.7"/><circle cx="23" cy="3" r="1.7"/><circle cx="3" cy="8" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="18" cy="8" r="1.7"/><circle cx="23" cy="8" r="1.7"/><circle cx="3" cy="13" r="1.7"/><circle cx="13" cy="13" r="1.7"/><circle cx="23" cy="13" r="1.7"/><circle cx="3" cy="18" r="1.7"/><circle cx="23" cy="18" r="1.7"/><circle cx="3" cy="23" r="1.7"/><circle cx="23" cy="23" r="1.7"/><circle cx="3" cy="28" r="1.7"/><circle cx="23" cy="28" r="1.7"/><circle cx="3" cy="33" r="1.7"/><circle cx="23" cy="33" r="1.7"/><circle cx="40.5" cy="3" r="1.7"/><circle cx="45.5" cy="3" r="1.7"/><circle cx="50.5" cy="3" r="1.7"/><circle cx="35.5" cy="8" r="1.7"/><circle cx="55.5" cy="8" r="1.7"/><circle cx="35.5" cy="13" r="1.7"/><circle cx="55.5" cy="13" r="1.7"/><circle cx="35.5" cy="18" r="1.7"/><circle cx="40.5" cy="18" r="1.7"/><circle cx="45.5" cy="18" r="1.7"/><circle cx="50.5" cy="18" r="1.7"/><circle cx="55.5" cy="18" r="1.7"/><circle cx="35.5" cy="23" r="1.7"/><circle cx="55.5" cy="23" r="1.7"/><circle cx="35.5" cy="28" r="1.7"/><circle cx="55.5" cy="28" r="1.7"/><circle cx="35.5" cy="33" r="1.7"/><circle cx="55.5" cy="33" r="1.7"/><circle cx="68.0" cy="3" r="1.7"/><circle cx="73.0" cy="3" r="1.7"/><circle cx="78.0" cy="3" r="1.7"/><circle cx="83.0" cy="3" r="1.7"/><circle cx="68.0" cy="8" r="1.7"/><circle cx="88.0" cy="8" r="1.7"/><circle cx="68.0" cy="13" r="1.7"/><circle cx="88.0" cy="13" r="1.7"/><circle cx="68.0" cy="18" r="1.7"/><circle cx="73.0" cy="18" r="1.7"/><circle cx="78.0" cy="18" r="1.7"/><circle cx="83.0" cy="18" r="1.7"/><circle cx="68.0" cy="23" r="1.7"/><circle cx="78.0" cy="23" r="1.7"/><circle cx="68.0" cy="28" r="1.7"/><circle cx="83.0" cy="28" r="1.7"/><circle cx="68.0" cy="33" r="1.7"/><circle cx="88.0" cy="33" r="1.7"/><circle cx="100.5" cy="3" r="1.7"/><circle cx="100.5" cy="8" r="1.7"/><circle cx="100.5" cy="13" r="1.7"/><circle cx="100.5" cy="18" r="1.7"/><circle cx="100.5" cy="23" r="1.7"/><circle cx="100.5" cy="28" r="1.7"/><circle cx="100.5" cy="33" r="1.7"/><circle cx="105.5" cy="33" r="1.7"/><circle cx="110.5" cy="33" r="1.7"/><circle cx="115.5" cy="33" r="1.7"/><circle cx="120.5" cy="33" r="1.7"/><circle cx="138.0" cy="3" r="1.7"/><circle cx="143.0" cy="3" r="1.7"/><circle cx="148.0" cy="3" r="1.7"/><circle cx="133.0" cy="8" r="1.7"/><circle cx="153.0" cy="8" r="1.7"/><circle cx="133.0" cy="13" r="1.7"/><circle cx="153.0" cy="13" r="1.7"/><circle cx="133.0" cy="18" r="1.7"/><circle cx="138.0" cy="18" r="1.7"/><circle cx="143.0" cy="18" r="1.7"/><circle cx="148.0" cy="18" r="1.7"/><circle cx="153.0" cy="18" r="1.7"/><circle cx="133.0" cy="23" r="1.7"/><circle cx="153.0" cy="23" r="1.7"/><circle cx="133.0" cy="28" r="1.7"/><circle cx="153.0" cy="28" r="1.7"/><circle cx="133.0" cy="33" r="1.7"/><circle cx="153.0" cy="33" r="1.7"/><circle cx="165.5" cy="3" r="1.7"/><circle cx="185.5" cy="3" r="1.7"/><circle cx="165.5" cy="8" r="1.7"/><circle cx="170.5" cy="8" r="1.7"/><circle cx="185.5" cy="8" r="1.7"/><circle cx="165.5" cy="13" r="1.7"/><circle cx="175.5" cy="13" r="1.7"/><circle cx="185.5" cy="13" r="1.7"/><circle cx="165.5" cy="18" r="1.7"/><circle cx="180.5" cy="18" r="1.7"/><circle cx="185.5" cy="18" r="1.7"/><circle cx="165.5" cy="23" r="1.7"/><circle cx="185.5" cy="23" r="1.7"/><circle cx="165.5" cy="28" r="1.7"/><circle cx="185.5" cy="28" r="1.7"/><circle cx="165.5" cy="33" r="1.7"/><circle cx="185.5" cy="33" r="1.7"/><circle cx="203.0" cy="3" r="1.7"/><circle cx="208.0" cy="3" r="1.7"/><circle cx="213.0" cy="3" r="1.7"/><circle cx="198.0" cy="8" r="1.7"/><circle cx="218.0" cy="8" r="1.7"/><circle cx="198.0" cy="13" r="1.7"/><circle cx="218.0" cy="13" r="1.7"/><circle cx="198.0" cy="18" r="1.7"/><circle cx="203.0" cy="18" r="1.7"/><circle cx="208.0" cy="18" r="1.7"/><circle cx="213.0" cy="18" r="1.7"/><circle cx="218.0" cy="18" r="1.7"/><circle cx="198.0" cy="23" r="1.7"/><circle cx="218.0" cy="23" r="1.7"/><circle cx="198.0" cy="28" r="1.7"/><circle cx="218.0" cy="28" r="1.7"/><circle cx="198.0" cy="33" r="1.7"/><circle cx="218.0" cy="33" r="1.7"/><circle cx="258.0" cy="3" r="1.7"/><circle cx="263.0" cy="3" r="1.7"/><circle cx="268.0" cy="3" r="1.7"/><circle cx="253.0" cy="8" r="1.7"/><circle cx="273.0" cy="8" r="1.7"/><circle cx="253.0" cy="13" r="1.7"/><circle cx="273.0" cy="13" r="1.7"/><circle cx="253.0" cy="18" r="1.7"/><circle cx="273.0" cy="18" r="1.7"/><circle cx="253.0" cy="23" r="1.7"/><circle cx="273.0" cy="23" r="1.7"/><circle cx="253.0" cy="28" r="1.7"/><circle cx="273.0" cy="28" r="1.7"/><circle cx="258.0" cy="33" r="1.7"/><circle cx="263.0" cy="33" r="1.7"/><circle cx="268.0" cy="33" r="1.7"/><circle cx="285.5" cy="3" r="1.7"/><circle cx="305.5" cy="3" r="1.7"/><circle cx="285.5" cy="8" r="1.7"/><circle cx="290.5" cy="8" r="1.7"/><circle cx="305.5" cy="8" r="1.7"/><circle cx="285.5" cy="13" r="1.7"/><circle cx="295.5" cy="13" r="1.7"/><circle cx="305.5" cy="13" r="1.7"/><circle cx="285.5" cy="18" r="1.7"/><circle cx="300.5" cy="18" r="1.7"/><circle cx="305.5" cy="18" r="1.7"/><circle cx="285.5" cy="23" r="1.7"/><circle cx="305.5" cy="23" r="1.7"/><circle cx="285.5" cy="28" r="1.7"/><circle cx="305.5" cy="28" r="1.7"/><circle cx="285.5" cy="33" r="1.7"/><circle cx="305.5" cy="33" r="1.7"/><circle cx="318.0" cy="3" r="1.7"/><circle cx="323.0" cy="3" r="1.7"/><circle cx="328.0" cy="3" r="1.7"/><circle cx="333.0" cy="3" r="1.7"/><circle cx="338.0" cy="3" r="1.7"/><circle cx="318.0" cy="8" r="1.7"/><circle cx="318.0" cy="13" r="1.7"/><circle cx="318.0" cy="18" r="1.7"/><circle cx="323.0" cy="18" r="1.7"/><circle cx="328.0" cy="18" r="1.7"/><circle cx="333.0" cy="18" r="1.7"/><circle cx="318.0" cy="23" r="1.7"/><circle cx="318.0" cy="28" r="1.7"/><circle cx="318.0" cy="33" r="1.7"/><circle cx="323.0" cy="33" r="1.7"/><circle cx="328.0" cy="33" r="1.7"/><circle cx="333.0" cy="33" r="1.7"/><circle cx="338.0" cy="33" r="1.7"/>
+        </svg></a>
     </div>
     <div class="topbar-right">
       <div class="view-switch" role="tablist" aria-label="Site Pages" style="margin-right: 4px;">
@@ -1224,6 +1297,7 @@
         <button class="view-btn" id="navFieldMapBtn" type="button">Field Map</button>
         <button class="view-btn" id="navMethodologyBtn" type="button">Methodology</button>
         <button class="view-btn" id="navArenaBtn" type="button">Arena</button>
+        <a class="view-btn" href="./methods/">Methods explained</a>
       </div>
       <button class="btn btn-secondary" id="topCiteBtn" type="button">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
@@ -1240,17 +1314,44 @@
     </div>
   </header>
 
+  <!-- 2. Page header: real footage of one training run -->
+  <section class="hero" id="siteHero">
+    <video class="hero-video" muted loop playsinline autoplay poster="./assets/walkers.jpg" aria-label="26 training snapshots of one walking robot, racing"><source src="./assets/walkers.mp4" type="video/mp4"></video>
+    <div class="hero-text">
+      <h1 class="hero-title">The open benchmark for multi&#8209;agent reinforcement learning.</h1>
+      <p class="hero-lead">We re-run every submitted policy on fixed tasks and seeds, then publish the scores, confidence intervals, code and a video of the top runs.</p>
+      <div class="hero-cta"><a class="btn btn-primary" href="#leaderboard">See the leaderboard</a><a class="btn btn-secondary" href="./methods/">Learn the methods</a></div>
+    </div>
+  </section>
+
   <main class="container">
-    <!-- 2. Concise, Grounded Page Header -->
-    <section class="hero">
-      <div class="wordmark-wrap" aria-label="MARLana One">
-        <!-- Dot-matrix MARLANA ONE wordmark -->
-        <svg width="348" height="36" viewBox="0 0 348 36" fill="#080808" role="img" aria-label="MARLana One dot-matrix wordmark">
-          <circle cx="3" cy="3" r="1.7"/><circle cx="23" cy="3" r="1.7"/><circle cx="3" cy="8" r="1.7"/><circle cx="8" cy="8" r="1.7"/><circle cx="18" cy="8" r="1.7"/><circle cx="23" cy="8" r="1.7"/><circle cx="3" cy="13" r="1.7"/><circle cx="13" cy="13" r="1.7"/><circle cx="23" cy="13" r="1.7"/><circle cx="3" cy="18" r="1.7"/><circle cx="23" cy="18" r="1.7"/><circle cx="3" cy="23" r="1.7"/><circle cx="23" cy="23" r="1.7"/><circle cx="3" cy="28" r="1.7"/><circle cx="23" cy="28" r="1.7"/><circle cx="3" cy="33" r="1.7"/><circle cx="23" cy="33" r="1.7"/><circle cx="40.5" cy="3" r="1.7"/><circle cx="45.5" cy="3" r="1.7"/><circle cx="50.5" cy="3" r="1.7"/><circle cx="35.5" cy="8" r="1.7"/><circle cx="55.5" cy="8" r="1.7"/><circle cx="35.5" cy="13" r="1.7"/><circle cx="55.5" cy="13" r="1.7"/><circle cx="35.5" cy="18" r="1.7"/><circle cx="40.5" cy="18" r="1.7"/><circle cx="45.5" cy="18" r="1.7"/><circle cx="50.5" cy="18" r="1.7"/><circle cx="55.5" cy="18" r="1.7"/><circle cx="35.5" cy="23" r="1.7"/><circle cx="55.5" cy="23" r="1.7"/><circle cx="35.5" cy="28" r="1.7"/><circle cx="55.5" cy="28" r="1.7"/><circle cx="35.5" cy="33" r="1.7"/><circle cx="55.5" cy="33" r="1.7"/><circle cx="68.0" cy="3" r="1.7"/><circle cx="73.0" cy="3" r="1.7"/><circle cx="78.0" cy="3" r="1.7"/><circle cx="83.0" cy="3" r="1.7"/><circle cx="68.0" cy="8" r="1.7"/><circle cx="88.0" cy="8" r="1.7"/><circle cx="68.0" cy="13" r="1.7"/><circle cx="88.0" cy="13" r="1.7"/><circle cx="68.0" cy="18" r="1.7"/><circle cx="73.0" cy="18" r="1.7"/><circle cx="78.0" cy="18" r="1.7"/><circle cx="83.0" cy="18" r="1.7"/><circle cx="68.0" cy="23" r="1.7"/><circle cx="78.0" cy="23" r="1.7"/><circle cx="68.0" cy="28" r="1.7"/><circle cx="83.0" cy="28" r="1.7"/><circle cx="68.0" cy="33" r="1.7"/><circle cx="88.0" cy="33" r="1.7"/><circle cx="100.5" cy="3" r="1.7"/><circle cx="100.5" cy="8" r="1.7"/><circle cx="100.5" cy="13" r="1.7"/><circle cx="100.5" cy="18" r="1.7"/><circle cx="100.5" cy="23" r="1.7"/><circle cx="100.5" cy="28" r="1.7"/><circle cx="100.5" cy="33" r="1.7"/><circle cx="105.5" cy="33" r="1.7"/><circle cx="110.5" cy="33" r="1.7"/><circle cx="115.5" cy="33" r="1.7"/><circle cx="120.5" cy="33" r="1.7"/><circle cx="138.0" cy="3" r="1.7"/><circle cx="143.0" cy="3" r="1.7"/><circle cx="148.0" cy="3" r="1.7"/><circle cx="133.0" cy="8" r="1.7"/><circle cx="153.0" cy="8" r="1.7"/><circle cx="133.0" cy="13" r="1.7"/><circle cx="153.0" cy="13" r="1.7"/><circle cx="133.0" cy="18" r="1.7"/><circle cx="138.0" cy="18" r="1.7"/><circle cx="143.0" cy="18" r="1.7"/><circle cx="148.0" cy="18" r="1.7"/><circle cx="153.0" cy="18" r="1.7"/><circle cx="133.0" cy="23" r="1.7"/><circle cx="153.0" cy="23" r="1.7"/><circle cx="133.0" cy="28" r="1.7"/><circle cx="153.0" cy="28" r="1.7"/><circle cx="133.0" cy="33" r="1.7"/><circle cx="153.0" cy="33" r="1.7"/><circle cx="165.5" cy="3" r="1.7"/><circle cx="185.5" cy="3" r="1.7"/><circle cx="165.5" cy="8" r="1.7"/><circle cx="170.5" cy="8" r="1.7"/><circle cx="185.5" cy="8" r="1.7"/><circle cx="165.5" cy="13" r="1.7"/><circle cx="175.5" cy="13" r="1.7"/><circle cx="185.5" cy="13" r="1.7"/><circle cx="165.5" cy="18" r="1.7"/><circle cx="180.5" cy="18" r="1.7"/><circle cx="185.5" cy="18" r="1.7"/><circle cx="165.5" cy="23" r="1.7"/><circle cx="185.5" cy="23" r="1.7"/><circle cx="165.5" cy="28" r="1.7"/><circle cx="185.5" cy="28" r="1.7"/><circle cx="165.5" cy="33" r="1.7"/><circle cx="185.5" cy="33" r="1.7"/><circle cx="203.0" cy="3" r="1.7"/><circle cx="208.0" cy="3" r="1.7"/><circle cx="213.0" cy="3" r="1.7"/><circle cx="198.0" cy="8" r="1.7"/><circle cx="218.0" cy="8" r="1.7"/><circle cx="198.0" cy="13" r="1.7"/><circle cx="218.0" cy="13" r="1.7"/><circle cx="198.0" cy="18" r="1.7"/><circle cx="203.0" cy="18" r="1.7"/><circle cx="208.0" cy="18" r="1.7"/><circle cx="213.0" cy="18" r="1.7"/><circle cx="218.0" cy="18" r="1.7"/><circle cx="198.0" cy="23" r="1.7"/><circle cx="218.0" cy="23" r="1.7"/><circle cx="198.0" cy="28" r="1.7"/><circle cx="218.0" cy="28" r="1.7"/><circle cx="198.0" cy="33" r="1.7"/><circle cx="218.0" cy="33" r="1.7"/><circle cx="258.0" cy="3" r="1.7"/><circle cx="263.0" cy="3" r="1.7"/><circle cx="268.0" cy="3" r="1.7"/><circle cx="253.0" cy="8" r="1.7"/><circle cx="273.0" cy="8" r="1.7"/><circle cx="253.0" cy="13" r="1.7"/><circle cx="273.0" cy="13" r="1.7"/><circle cx="253.0" cy="18" r="1.7"/><circle cx="273.0" cy="18" r="1.7"/><circle cx="253.0" cy="23" r="1.7"/><circle cx="273.0" cy="23" r="1.7"/><circle cx="253.0" cy="28" r="1.7"/><circle cx="273.0" cy="28" r="1.7"/><circle cx="258.0" cy="33" r="1.7"/><circle cx="263.0" cy="33" r="1.7"/><circle cx="268.0" cy="33" r="1.7"/><circle cx="285.5" cy="3" r="1.7"/><circle cx="305.5" cy="3" r="1.7"/><circle cx="285.5" cy="8" r="1.7"/><circle cx="290.5" cy="8" r="1.7"/><circle cx="305.5" cy="8" r="1.7"/><circle cx="285.5" cy="13" r="1.7"/><circle cx="295.5" cy="13" r="1.7"/><circle cx="305.5" cy="13" r="1.7"/><circle cx="285.5" cy="18" r="1.7"/><circle cx="300.5" cy="18" r="1.7"/><circle cx="305.5" cy="18" r="1.7"/><circle cx="285.5" cy="23" r="1.7"/><circle cx="305.5" cy="23" r="1.7"/><circle cx="285.5" cy="28" r="1.7"/><circle cx="305.5" cy="28" r="1.7"/><circle cx="285.5" cy="33" r="1.7"/><circle cx="305.5" cy="33" r="1.7"/><circle cx="318.0" cy="3" r="1.7"/><circle cx="323.0" cy="3" r="1.7"/><circle cx="328.0" cy="3" r="1.7"/><circle cx="333.0" cy="3" r="1.7"/><circle cx="338.0" cy="3" r="1.7"/><circle cx="318.0" cy="8" r="1.7"/><circle cx="318.0" cy="13" r="1.7"/><circle cx="318.0" cy="18" r="1.7"/><circle cx="323.0" cy="18" r="1.7"/><circle cx="328.0" cy="18" r="1.7"/><circle cx="333.0" cy="18" r="1.7"/><circle cx="318.0" cy="23" r="1.7"/><circle cx="318.0" cy="28" r="1.7"/><circle cx="318.0" cy="33" r="1.7"/><circle cx="323.0" cy="33" r="1.7"/><circle cx="328.0" cy="33" r="1.7"/><circle cx="333.0" cy="33" r="1.7"/><circle cx="338.0" cy="33" r="1.7"/>
-        </svg>
+    <!-- Home: the short version. Details live on the subpages. -->
+    <section class="landing" id="homeLanding" aria-label="Overview">
+      <p class="landing-stats"><!-- HOME_STATS_START -->
+<b>11</b> tasks &nbsp;·&nbsp; <b>52</b> evaluated runs &nbsp;·&nbsp; <b>10</b> methods
+<!-- HOME_STATS_END --></p>
+      <div class="features">
+        <a class="feature" href="#methodology"><h2>Scored by us</h2><p>Every policy runs in the same pinned environments on the same evaluation seeds. Nobody grades their own homework.</p><span>How we score →</span></a>
+        <a class="feature" href="#methodology"><h2>Honest error bars</h2><p>Interquartile mean with 95% confidence intervals across training seeds, so close results are shown as close.</p><span>The statistics →</span></a>
+        <a class="feature" href="#arena"><h2>See the behaviour</h2><p>Video of the top runs, and a blind Robot Arena where you judge two runs without knowing the method.</p><span>Open the Arena →</span></a>
+        <a class="feature" href="./methods/"><h2>Learn the methods</h2><p>Short tutorials on IPPO, MAPPO, HAPPO, HASAC, QMIX and five more, each with a diagram.</p><span>Methods explained →</span></a>
       </div>
-      <h1 class="hero-title">Reliable benchmarks for Multi-Agent RL.</h1>
-      <p class="hero-lead">Same tasks. Same seeds. Real rollouts.</p>
+      <h2 class="landing-h">Current leaders</h2>
+      <div class="table-wrap leaders"><table><thead><tr><th>Task</th><th>Top entry</th><th style="text-align:right">IQM</th><th style="text-align:right">Entries</th></tr></thead><tbody>
+<!-- HOME_LEADERS_START -->
+<tr><td><a href="./tasks/halfcheetah-2x3/">HalfCheetah 2x3</a></td><td><a href="./methods/hasac/">HARL-HASAC-1M</a></td><td style="text-align:right">5,880</td><td style="text-align:right">14</td></tr>
+<tr><td><a href="./tasks/halfcheetah-6x1/">HalfCheetah 6x1</a></td><td><a href="./methods/happo/">HAPPO-500k</a></td><td style="text-align:right">1,409</td><td style="text-align:right">3</td></tr>
+<tr><td><a href="./tasks/ant-4x2/">Ant 4x2</a></td><td><a href="./methods/ippo/">IPPO-500k</a></td><td style="text-align:right">1,251</td><td style="text-align:right">3</td></tr>
+<tr><td><a href="./tasks/ant-2x4/">Ant 2x4</a></td><td><a href="./methods/hasac/">HARL-HASAC-500k</a></td><td style="text-align:right">2,504</td><td style="text-align:right">1</td></tr>
+<tr><td><a href="./tasks/walker2d-2x3/">Walker2d 2x3</a></td><td><a href="./methods/hasac/">HARL-HASAC-500k</a></td><td style="text-align:right">4,366</td><td style="text-align:right">4</td></tr>
+<tr><td><a href="./tasks/mpe-simple-spread/">MPE Simple Spread</a></td><td><a href="./methods/happo/">HAPPO-200k</a></td><td style="text-align:right">-38.6</td><td style="text-align:right">5</td></tr>
+<tr><td><a href="./tasks/mpe-simple-reference/">MPE Simple Reference</a></td><td><a href="./methods/ippo/">IPPO-200k</a></td><td style="text-align:right">-39.0</td><td style="text-align:right">2</td></tr>
+<tr><td><a href="./tasks/vmas-balance/">VMAS Balance</a></td><td><a href="./methods/mappo/">MAPPO-Shared-200k</a></td><td style="text-align:right">38.3</td><td style="text-align:right">6</td></tr>
+<tr><td><a href="./tasks/lbf-8x8-2p-2f-coop/">Level-Based Foraging 8x8-2p-2f-coop</a></td><td><a href="./methods/mappo/">MAPPO-Shared-4M</a></td><td style="text-align:right">1.00</td><td style="text-align:right">6</td></tr>
+<tr><td><a href="./tasks/lbf-8x8-3p-3f/">Level-Based Foraging 8x8-3p-3f</a></td><td><a href="./methods/mappo/">MAPPO-Shared-4M</a></td><td style="text-align:right">0.73</td><td style="text-align:right">6</td></tr>
+<!-- HOME_LEADERS_END -->
+      </tbody></table></div>
+      <p class="landing-more"><a class="btn btn-primary" href="#leaderboard">Full leaderboard</a> <a class="btn btn-secondary" href="#" data-open="submit">Submit a policy</a></p>
     </section>
 
     <!-- 3. Compact Single-Row Task & Filter Bar -->
@@ -1419,7 +1520,7 @@
         </div>
       </div>
 
-      <div id="budgetNoticeBar" style="display:none;padding:7px 16px;border-bottom:1px solid var(--border);background:#f3f0e6;font-size:11.5px;font-family:var(--font-mono);color:var(--ink-secondary);"></div>
+      <div id="budgetNoticeBar" style="display:none;padding:7px 16px;border-bottom:1px solid var(--border);background:#eff1f4;font-size:11.5px;font-family:var(--font-mono);color:var(--ink-secondary);"></div>
 
       <!-- Results Table -->
       <div class="table-wrap" id="resultsView">
@@ -1493,7 +1594,7 @@
       <!-- Left: Sample Efficiency Chart (auto-hidden when no runs have curves) -->
       <div class="chart-card" id="chartCard">
         <div class="card-header">
-          <h3 class="card-title">Sample Efficiency</h3>
+          <h3 class="card-title">Score during training</h3>
           <div class="legend" id="chartLegend"></div>
         </div>
         <div class="chart-box" id="chartBox">
@@ -1505,7 +1606,7 @@
       <!-- Right: Policy Rollout Preview -->
       <div class="rollout-card" id="rolloutCard">
         <div>
-          <h3 class="rollout-title">Policy Rollout Preview</h3>
+          <h3 class="rollout-title">Watch it run</h3>
           <div class="rollout-method" id="rolloutMethodLabel">—</div>
           <div class="rollout-frame" id="rolloutFrame">
             <div class="rollout-empty">Select any run row to preview its rollout.</div>
@@ -1614,8 +1715,8 @@
           <span class="toolbar-meta">Global literature coverage across benchmarks &amp; reported baseline comparisons</span>
         </div>
         <div style="display:flex;gap:14px;font-size:11px;font-family:var(--font-mono);color:var(--ink-muted);">
-          <span><span style="display:inline-block;width:10px;height:10px;background:#326868;vertical-align:middle;margin-right:4px;"></span>Live on MARLana One</span>
-          <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #754d27;background:#f7f6f1;vertical-align:middle;margin-right:4px;"></span>Planned / Audit</span>
+          <span><span style="display:inline-block;width:10px;height:10px;background:#1f62bd;vertical-align:middle;margin-right:4px;"></span>Live on MARLana One</span>
+          <span><span style="display:inline-block;width:10px;height:10px;border:1.5px solid #d9700f;background:#ffffff;vertical-align:middle;margin-right:4px;"></span>Planned / Audit</span>
           <span><span style="display:inline-block;width:14px;border-top:1.5px dashed #bf3928;vertical-align:middle;margin-right:4px;"></span>Disconnected Gap</span>
         </div>
       </div>
@@ -1623,7 +1724,7 @@
         <div style="font-size:12px;color:var(--ink-muted);margin-bottom:10px;">
           Arrows <code>A → B</code> indicate paper A directly benchmarks against B. Hover or click any node to highlight its comparisons and links; dashed terracotta arrows mark disconnected subfields rarely compared on identical pinned seeds.
         </div>
-        <div style="border:1px solid var(--border);background:#fbfaf6;padding:10px;overflow-x:auto;">
+        <div style="border:1px solid var(--border);background:#ffffff;padding:10px;overflow-x:auto;">
           <svg id="fieldMapSvg" viewBox="0 0 960 320" width="960" height="320" style="display:block;width:100%;height:auto;min-width:720px;"></svg>
         </div>
         <div id="fieldMapInfo" style="margin-top:8px;padding:10px 14px;border:1px solid var(--border);background:var(--surface);font-size:12px;color:var(--ink-secondary);line-height:1.5;">
@@ -1663,19 +1764,19 @@
         </div>
       </div>
       <div style="padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; font-size: 13.5px; line-height: 1.65; color: var(--ink-secondary);">
-        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+        <div style="border:1px solid var(--border); background:#ffffff; padding:18px 20px;">
           <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">1. What ONNX Verification Proves</h3>
           <p style="margin:0;">Every score on MARLana One is produced by running submitted <code>.onnx</code> graphs inside pinned environment packages on deterministic evaluation seeds (<code>20000+</code>). The validator enforces each agent's exact local observation shape (<code>obs_dim</code>), finite actions, deterministic greedy rollouts, and per-step latency — preventing silent global-state leaks or env-wrapper edits at execution time.</p>
         </div>
-        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+        <div style="border:1px solid var(--border); background:#ffffff; padding:18px 20px;">
           <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">2. What Is Self-Declared (Not Proven by ONNX)</h3>
           <p style="margin:0;">Training step budget, training-time privileged observations or critic architecture, and hyperparameter tuning effort cannot be proven from exported policy weights alone. Those fields are declared in <code>meta.yaml</code> (shown in <strong>Protocol &amp; Gaps</strong> and each row's hyperparameter dropdown) and remain auditable via linked code and downloadable <code>.zip</code> checkpoints.</p>
         </div>
-        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+        <div style="border:1px solid var(--border); background:#ffffff; padding:18px 20px;">
           <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">3. Statistics (IQM &amp; 95% CIs)</h3>
           <p style="margin:0;">Following <em>rliable</em> (Agarwal et al., NeurIPS 2021), we report the 25% trimmed Interquartile Mean (IQM) with 95% confidence intervals computed via a <strong>two-stage hierarchical bootstrap</strong> (2,000 resamples: resampling training seeds/copies first, then episodes within each drawn seed). Wide CIs honestly reflect inter-seed variance (3 seeds is the minimum floor; ≥5 seeds recommended for papers).</p>
         </div>
-        <div style="border:1px solid var(--border); background:#fbfaf6; padding:18px 20px;">
+        <div style="border:1px solid var(--border); background:#ffffff; padding:18px 20px;">
           <h3 style="margin:0 0 8px; font-family:var(--font-serif); font-size:17px; color:var(--ink-primary);">4. Budget Tiers &amp; Implementations</h3>
           <p style="margin:0;">Initial MaMuJoCo baselines are seeded in the <strong>Low-Budget Track (≤500k steps)</strong> for fast reproducibility (hence 500k HARL-HASAC at ~5.4k vs. ~8.8k at 10M steps in the paper). Budget tiers (<code>100–150k</code>, <code>500k</code>, <code>≥1M</code>) are exclusive and default to a single budget tier. <code>Built-in</code> rows use a single fixed default config across all tasks, while <code>PKU-HARL</code> rows run the authors' official codebase (with per-env tuned runs badged explicitly).</p>
         </div>
@@ -1753,14 +1854,14 @@
   </nav>
 
   <footer class="container footer">
-    <span>MARLana One — Reliable Benchmarks for MARL</span>
+    <span>MARLana One</span>
     <span class="footer-sub">
       <!-- SOCIAL_START -->
 <a href="https://www.youtube.com/@MARLana_1" target="_blank" rel="me noopener">YouTube</a> · <a href="https://x.com/MARLana_one" target="_blank" rel="me noopener">X</a> · <a href="https://medium.com/@Marlana-one" target="_blank" rel="me noopener">Medium</a> · <a href="https://dev.to/marlana-one" target="_blank" rel="me noopener">Dev.to</a> · <a href="https://github.com/marlana-one/marlana-one.github.io" target="_blank" rel="me noopener">GitHub</a>
 <!-- SOCIAL_END -->
       ·
       <button id="citeToggleBtn" type="button" style="background:none;border:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;">Cite (BibTeX)</button>
-      · Pinned ONNX contract · Deterministic seeds
+      · <span id="liveStatusText"></span>
     </span>
   </footer>
   <div class="container" id="citeBox" style="display:none;margin-bottom:40px;">
@@ -1783,7 +1884,7 @@
 (function () {
   'use strict';
 
-  const SERIES_COLORS = ['#326868', '#754d27', '#bf3928', '#3c5a82', '#6b4c7a', '#4f6d3a'];
+  const SERIES_COLORS = ['#2c78db', '#e0730c', '#2f9e6e', '#c8402f', '#7a4fa3', '#17181a'];
 
   // Short, scannable 1-2 word labels + visual emphasis class
   const PROTO_TAGS = {
@@ -2784,8 +2885,8 @@
     // Nodes
     for (const p of FIELD_PAPERS) {
       const x = p.x - nw / 2, y = p.y - nh / 2;
-      const fill = p.live ? '#326868' : '#f7f6f1';
-      const stroke = p.live ? '#224a4a' : '#754d27';
+      const fill = p.live ? '#1f62bd' : '#ffffff';
+      const stroke = p.live ? '#174a90' : '#d9700f';
       const textFill = p.live ? '#ffffff' : '#080808';
       svg += `<g class="fm-node" data-id="${p.id}" style="cursor:pointer;">
         <rect x="${x}" y="${y}" width="${nw}" height="${nh}" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
@@ -3237,7 +3338,8 @@
     if (window.location.hash === '#field-map') return 'field-map';
     if (window.location.hash === '#methodology') return 'methodology';
     if (window.location.hash === '#arena') return 'arena';
-    return 'leaderboard';
+    if (window.location.hash === '#leaderboard' || new URLSearchParams(window.location.search).has('task')) return 'leaderboard';
+    return 'home';
   }
 
   function setPage(page, pushHash = true) {
@@ -3245,7 +3347,11 @@
     const isMap = page === 'field-map';
     const isMethod = page === 'methodology';
     const isArena = page === 'arena';
-    const isBoard = !isComp && !isMap && !isMethod && !isArena;
+    const isHome = page === 'home';
+    const isBoard = page === 'leaderboard';
+    document.body.classList.toggle('subpage', !isHome);
+    const landing = document.getElementById('homeLanding');
+    if (landing) landing.style.display = isHome ? 'block' : 'none';
     if (navArenaBtn) navArenaBtn.classList.toggle('active', isArena);
     if (arenaSection) arenaSection.style.display = isArena ? 'block' : 'none';
     if (isArena) arenaEnter(); else arenaLeave();
@@ -3254,13 +3360,15 @@
     if (navFieldMapBtn) navFieldMapBtn.classList.toggle('active', isMap);
     if (navMethodologyBtn) navMethodologyBtn.classList.toggle('active', isMethod);
     if (leaderboardPage) leaderboardPage.style.display = isBoard ? 'block' : 'none';
+    if (isBoard) requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    if (!isHome) window.scrollTo(0, 0);
     if (competitiveSection) competitiveSection.style.display = isComp ? 'block' : 'none';
     if (fieldMapSection) fieldMapSection.style.display = isMap ? 'block' : 'none';
     if (methodologySection) methodologySection.style.display = isMethod ? 'block' : 'none';
     if (isComp) loadCompetitive();
     if (isMap) renderFieldMap();
     if (pushHash) {
-      const targetHash = isComp ? '#competitive' : (isMap ? '#field-map' : (isMethod ? '#methodology' : (isArena ? '#arena' : '')));
+      const targetHash = isComp ? '#competitive' : (isMap ? '#field-map' : (isMethod ? '#methodology' : (isArena ? '#arena' : (isBoard ? '#leaderboard' : ''))));
       if (window.location.hash !== targetHash) {
         history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
       }
@@ -3272,6 +3380,9 @@
   if (navMethodologyBtn) navMethodologyBtn.addEventListener('click', () => setPage('methodology'));
   if (navArenaBtn) navArenaBtn.addEventListener('click', () => setPage('arena'));
   window.addEventListener('hashchange', () => setPage(pageFromHash(), false));
+  document.querySelectorAll('[data-open="submit"]').forEach((el) => el.addEventListener('click', (e) => {
+    e.preventDefault(); window.scrollTo(0, 0); document.getElementById('toggleSubmitBtn').click();
+  }));
   setPage(pageFromHash(), false);
 
   // Init

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .method_figures import FIGURES
-from .methods import METHODS, method_slug
+from .methods import CAST, METHODS, method_slug
 
 # The public address. Everything that needs an absolute URL reads it from here.
 SITE_URL = "https://marlana-one.github.io/"
@@ -119,32 +119,34 @@ TASK_COPY: dict[str, tuple[str, str, str, str]] = {
     ),
 }
 
-_CSS = """:root{--paper:#fffdf0;--bar:#eeeee2;--ink:#080808;--soft:#55554f;--rule:#ccc;--sage:#35695c}
+_CSS = """:root{--paper:#fff;--bar:#eff1f4;--ink:#17181a;--soft:#4b4f57;--rule:#d9dce1;--sage:#1f62bd}
 *{box-sizing:border-box;margin:0}
-body{background:var(--paper);color:var(--ink);font:15px/1.6 Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 Archivo,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--sage);text-underline-offset:3px}
-.top{border-bottom:1px solid var(--rule)}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
-.top .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding-top:11px;padding-bottom:11px;font-size:13px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;padding-top:16px;padding-bottom:16px;font-size:14px}
 .top a{color:var(--ink);text-decoration:none}.top a:hover{text-decoration:underline}
-.top .brand{font:20px 'Times New Roman',Times,serif;letter-spacing:-.6px;margin-right:auto}
+.top .brand{font-size:19px;font-weight:750;letter-spacing:-.02em;margin-right:auto}
 main.wrap{padding-top:30px;padding-bottom:50px}
 .crumbs{font-size:13px;color:var(--soft);margin-bottom:12px}
-h1,h2{font-family:Newsreader,Georgia,serif;font-weight:400;line-height:1.15;letter-spacing:-.6px}
-h1{font-size:36px;margin-bottom:12px}h2{font-size:24px;margin:34px 0 10px}
-p{max-width:70ch;margin-bottom:12px}.lead{font-size:17px}
+h1,h2{font-weight:750;line-height:1.12;letter-spacing:-.02em}
+h1{font-size:42px;font-stretch:108%;margin-bottom:12px}h2{font-size:23px;margin:34px 0 10px}
+p{max-width:70ch;margin-bottom:12px}.lead{font-size:19px;line-height:1.45}
 .note{border:1px solid var(--rule);background:var(--bar);padding:12px 16px;max-width:none}
-.scroll{overflow-x:auto;border:1px solid var(--rule);background:#fff}
-table{border-collapse:collapse;width:100%;font-size:13.5px}
-th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #e4e4da;white-space:nowrap}
-th{background:var(--bar);font-weight:600}tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-weight:500;color:var(--soft)}tr:last-child td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}.ci{color:var(--soft);font-size:12.5px}
 video{display:block;width:100%;max-width:640px;border:1px solid var(--rule);background:#080b09}
 figcaption{font-size:13px;color:var(--soft);margin-top:6px}
-.fig{border:1px solid var(--rule);background:#fff;padding:14px;margin:22px 0}
+.fig{border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);padding:16px 0;margin:22px 0}
 .fig svg{display:block;width:100%;min-width:760px;height:auto}.fig .pan{overflow-x:auto}
 .swipe{display:none}@media(max-width:820px){.swipe{display:block;font-size:12.5px;color:var(--soft);margin:0 0 8px}}
-.eq{font:19px/1.7 'Times New Roman',Times,serif;font-style:italic;background:var(--bar);border-left:3px solid var(--sage);padding:12px 16px;margin:0 0 12px;max-width:none;overflow-x:auto;white-space:nowrap}
+.cast{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;margin-bottom:26px}.cast img{display:block;width:100%;height:auto}
+.cast .who{font-weight:700;margin-bottom:2px}.cast .motto{color:var(--soft);margin:0}
+@media(max-width:700px){.cast{grid-template-columns:1fr}}
+.eq{font:19px/1.7 'Times New Roman',Times,serif;font-style:italic;background:var(--bar);border-left:4px solid #f58c29;padding:12px 16px;margin:0 0 12px;max-width:none;overflow-x:auto;white-space:nowrap}
 .eq sub,.eq sup{font-size:.68em;line-height:0}
 .facts{max-width:620px}.facts th{width:150px}.facts td{white-space:normal}
 ol{padding-left:22px;max-width:70ch}ul{padding-left:20px}li{margin-bottom:6px}
@@ -275,6 +277,8 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 <title>{_esc(title)}</title>
 {head_tags(title, description, url)}
 <link rel="icon" type="image/png" href="{root}assets/marlana_one_logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <link rel="stylesheet" href="{root}tasks/tasks.css">
 {chr(10).join(_json_ld(x) for x in ld)}
 </head>
@@ -286,7 +290,7 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 <main class="wrap">
 {body}
 </main>
-<footer><div class="wrap">MARLana One: reliable benchmarks for multi-agent reinforcement learning. <a href="{root}leaderboard.json">Download all results (JSON)</a><br>Follow us: {_social_links()}</div></footer>
+<footer><div class="wrap">MARLana One, an open leaderboard for multi-agent reinforcement learning. <a href="{root}leaderboard.json">Download all results (JSON)</a><br>Follow us: {_social_links()}</div></footer>
 </body>
 </html>
 """
@@ -327,6 +331,21 @@ def _method_results(slug: str, payload: dict[str, Any], live: list[str]) -> str:
 <p style="margin-top:12px">Scores can't be compared between tasks, and training steps differ between entries. Ranks include entries with more or less training. <a href="../../#methodology">How we score</a></p>"""
 
 
+# The characters are for social media; the site stays plain.
+SHOW_CAST = False
+
+
+def _intro(slug: str, m: dict[str, Any]) -> str:
+    text = f'<h1>What is {m["name"]}?</h1>\n<p class="lead">{m["lead"]}</p>'
+    if not SHOW_CAST or slug not in CAST:
+        return text
+    who, motto = CAST[slug]
+    return (
+        f'<div class="cast"><div>{text}\n<p class="who">{m["name"]} as a character: {who}</p>\n<p class="motto">{motto}</p></div>\n'
+        f'<img src="../../assets/cast/{slug}.jpg" width="600" height="600" alt="{who}, a toy robot character that stands for {m["name"]}"></div>'
+    )
+
+
 def _method_page(slug: str, payload: dict[str, Any], live: list[str]) -> str:
     m = METHODS[slug]
     name, (title, authors, venue, year, link) = m["name"], m["paper"]
@@ -337,8 +356,7 @@ def _method_page(slug: str, payload: dict[str, Any], live: list[str]) -> str:
     others = " · ".join(f'<a href="../{s}/">{x["name"]}</a>' for s, x in METHODS.items() if s != slug)
     vs_title, vs_text = m["versus"]
     body = f"""<p class="crumbs"><a href="../../">Home</a> / <a href="../">Methods</a> / {name}</p>
-<h1>What is {name}?</h1>
-<p class="lead">{m["lead"]}</p>
+{_intro(slug, m)}
 <figure class="fig"><p class="swipe">Swipe the diagram sideways to see part (b) →</p><div class="pan" tabindex="0" role="region" aria-label="{name} diagram">{FIGURES[slug.replace("-", "_")]()}</div>
 <figcaption>{m["caption"]} Diagram by MARLana One.</figcaption></figure>
 <div class="scroll facts"><table>
@@ -563,6 +581,19 @@ def build_site(payload: dict[str, Any], web_dir: Path, readme: Path | None = Non
         guides_html = "\n".join(f'    <a href="./methods/{s}/">{m["name"]}</a>' for s, m in METHODS.items())
         text = _between(text, "METHOD_LINKS", guides_html)
         text = _between(text, "SOCIAL", _social_links())
+        runs = sum(len(lb[t]) for t in live)
+        kinds = {method_slug(str(r["method_name"])) for t in live for r in lb[t]} - {None}
+        text = _between(text, "HOME_STATS", f"<b>{len(live)}</b> tasks &nbsp;·&nbsp; <b>{runs}</b> evaluated runs &nbsp;·&nbsp; <b>{len(kinds)}</b> methods")
+        leaders = []
+        for t, n in names:
+            top = lb[t][0]
+            if abs(top["iqm"]) < 0.0005:
+                continue
+            leaders.append(
+                f'<tr><td><a href="./tasks/{_esc(t)}/">{_esc(n)}</a></td><td>{_method_link(str(top["method_name"]), "./")}</td>'
+                f'<td style="text-align:right">{_num(top["iqm"])}</td><td style="text-align:right">{len(lb[t])}</td></tr>'
+            )
+        text = _between(text, "HOME_LEADERS", "\n".join(leaders))
         home.write_text(text, encoding="utf-8")
 
     if readme is not None and readme.is_file():
