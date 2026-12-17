@@ -1186,6 +1186,8 @@
   .arena-actions kbd { font-family: var(--font-mono); font-size: 10.5px; border: 1px solid currentColor; padding: 0 4px; margin-left: 6px; opacity: .6; }
   .arena-status { margin-top: 12px; min-height: 20px; font-size: 12.5px; color: var(--ink-secondary); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   .arena-status { justify-content: center; }
+  .arena-follow { margin-top: 14px; text-align: center; font-size: 13px; }
+  .arena-follow a { color: var(--ink-primary); text-underline-offset: 3px; }
   .arena-verdict { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; font-size: 16px; font-weight: 700; color: #fff;
     box-shadow: 0 8px 20px rgba(30, 30, 30, .16); animation: arenaVerdict .5s .2s cubic-bezier(.2,1.6,.4,1) both; }
   .arena-verdict .ico { font-size: 20px; line-height: 1; }
@@ -1703,6 +1705,7 @@
           <button class="btn btn-secondary tie" type="button" data-vote="tie">Can't tell <kbd>↓</kbd></button>
         </div>
         <div class="arena-status" id="arenaStatus"></div>
+        <p class="arena-follow reveal-in" id="arenaFollow" hidden><a href="https://www.youtube.com/@MARLana_1/shorts" target="_blank" rel="noopener">▶ Watch the robots learn on YouTube</a></p>
       </div>
       <div class="arena-lb-head">
         <h3>Human Preference Elo</h3>
@@ -3157,6 +3160,7 @@
       arenaEl('arenaStatus').innerHTML = `${verdict} <span class="arena-votes">Vote #${Number(data.total_votes).toLocaleString()} recorded</span>
         <button class="btn btn-primary arena-next" type="button" id="arenaNextBtn">Next matchup <kbd>Space</kbd><span class="arena-next-fill"></span></button>`;
       arenaEl('arenaNextBtn').addEventListener('click', arenaLoadMatch);
+      arenaEl('arenaFollow').hidden = false;   // stays visible when the next matchup loads
       arenaEl('arenaStatus').querySelector('.arena-next-fill').addEventListener('animationend', () => {
         if (arena.voted && !document.hidden && arenaSection.style.display !== 'none') arenaLoadMatch();
       });
