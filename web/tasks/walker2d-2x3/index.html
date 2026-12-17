@@ -24,7 +24,7 @@
 <body>
 <header class="top"><nav class="wrap" aria-label="Site">
 <a class="brand" href="../../">MARLana One</a>
-<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../methods/">Methods</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
 </nav></header>
 <main class="wrap">
 <p class="crumbs"><a href="../../">Home</a> / <a href="../">Tasks</a> / Walker2d 2x3</p>
@@ -35,10 +35,10 @@
 <div class="scroll"><table>
 <thead><tr><th class="num">Rank</th><th>Method</th><th>Type</th><th class="num">IQM</th><th class="num">95% CI</th><th class="num">Mean</th><th class="num">Train steps</th><th class="num">Seeds × episodes</th><th>Files</th></tr></thead>
 <tbody>
-<tr><td class="num">1</td><td>HARL-HASAC-500k</td><td>CTDE</td><td class="num">4,366</td><td class="num ci">3,890 to 4,568</td><td class="num">3,992</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/walker2d-2x3_2b1ce959.zip">Policy</a></td></tr>
-<tr><td class="num">2</td><td>HAPPO-500k</td><td>CTDE</td><td class="num">935</td><td class="num ci">440 to 1,462</td><td class="num">1,092</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_35a158cd.zip">Policy</a></td></tr>
-<tr><td class="num">3</td><td>MAPPO-500k</td><td>CTDE</td><td class="num">537</td><td class="num ci">496 to 566</td><td class="num">533</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_2b221f5c.zip">Policy</a></td></tr>
-<tr><td class="num">4</td><td>IPPO-500k</td><td>DTDE</td><td class="num">526</td><td class="num ci">471 to 617</td><td class="num">534</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_12b09def.zip">Policy</a></td></tr>
+<tr><td class="num">1</td><td><a href="../../methods/hasac/">HARL-HASAC-500k</a></td><td>CTDE</td><td class="num">4,366</td><td class="num ci">3,890 to 4,568</td><td class="num">3,992</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/walker2d-2x3_2b1ce959.zip">Policy</a></td></tr>
+<tr><td class="num">2</td><td><a href="../../methods/happo/">HAPPO-500k</a></td><td>CTDE</td><td class="num">935</td><td class="num ci">440 to 1,462</td><td class="num">1,092</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_35a158cd.zip">Policy</a></td></tr>
+<tr><td class="num">3</td><td><a href="../../methods/mappo/">MAPPO-500k</a></td><td>CTDE</td><td class="num">537</td><td class="num ci">496 to 566</td><td class="num">533</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_2b221f5c.zip">Policy</a></td></tr>
+<tr><td class="num">4</td><td><a href="../../methods/ippo/">IPPO-500k</a></td><td>DTDE</td><td class="num">526</td><td class="num ci">471 to 617</td><td class="num">534</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/walker2d-2x3_12b09def.zip">Policy</a></td></tr>
 </tbody></table></div>
 <h2>What is Walker2d 2x3?</h2>
 <p>Two agents share one two-legged robot. Each controls three joints, and together they have to walk forward without falling. Each episode lasts up to 1,000 steps.</p>

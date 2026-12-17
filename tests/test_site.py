@@ -2,8 +2,11 @@
 
 import json
 import re
+from xml.etree import ElementTree
 from pathlib import Path
 
+from marl_arena.method_figures import FIGURES
+from marl_arena.methods import METHODS, method_slug
 from marl_arena.site import SITE_URL, build_site, takeaway
 
 
@@ -56,3 +59,26 @@ def test_submitted_text_cannot_inject_html(tmp_path: Path):
         assert "<script>alert" not in page and ">Code</a>" not in page
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
         json.loads(block)
+
+
+def test_every_method_has_a_tutorial_with_a_valid_figure(tmp_path: Path):
+    build_site(_payload([_row("HARL-HASAC-1M", 5, 4, 6), _row("MyNet", 1, 0, 2)]), tmp_path)
+    assert {k.replace("-", "_") for k in METHODS} == set(FIGURES)
+    sitemap = (tmp_path / "sitemap.xml").read_text()
+    for slug in METHODS:
+        page = (tmp_path / "methods" / slug / "index.html").read_text()
+        ElementTree.fromstring(re.search(r"<svg.*?</svg>", page, re.S).group(0))
+        assert f"{SITE_URL}methods/{slug}/" in sitemap
+        for href in re.findall(r'href="\.\./([\w-]+)/"', page):
+            assert href in METHODS
+    assert "HARL-HASAC-1M" in (tmp_path / "methods/hasac/index.html").read_text()
+    assert "No entries" in (tmp_path / "methods/qmix/index.html").read_text()
+    task = (tmp_path / "tasks/ant-2x4/index.html").read_text()
+    assert 'href="../../methods/hasac/"' in task and "<td>MyNet</td>" in task
+
+
+def test_method_slug():
+    assert method_slug("MAPPO-Shared-1.5M") == "mappo"
+    assert method_slug("MB-MASAC-100k") == "mb-masac"
+    assert method_slug("HARL-MATD3-500k") == "matd3"
+    assert method_slug("Random-MLP-Baseline") is None and method_slug("MAPPOX") is None

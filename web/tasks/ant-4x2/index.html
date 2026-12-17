@@ -24,7 +24,7 @@
 <body>
 <header class="top"><nav class="wrap" aria-label="Site">
 <a class="brand" href="../../">MARLana One</a>
-<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../methods/">Methods</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
 </nav></header>
 <main class="wrap">
 <p class="crumbs"><a href="../../">Home</a> / <a href="../">Tasks</a> / Ant 4x2</p>
@@ -35,9 +35,9 @@
 <div class="scroll"><table>
 <thead><tr><th class="num">Rank</th><th>Method</th><th>Type</th><th class="num">IQM</th><th class="num">95% CI</th><th class="num">Mean</th><th class="num">Train steps</th><th class="num">Seeds × episodes</th><th>Files</th></tr></thead>
 <tbody>
-<tr><td class="num">1</td><td>IPPO-500k</td><td>DTDE</td><td class="num">1,251</td><td class="num ci">1,080 to 1,531</td><td class="num">1,258</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_819330d6.zip">Policy</a></td></tr>
-<tr><td class="num">2</td><td>MAPPO-500k</td><td>CTDE</td><td class="num">999</td><td class="num ci">951 to 1,057</td><td class="num">942</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_eff92f01.zip">Policy</a></td></tr>
-<tr><td class="num">3</td><td>HAPPO-500k</td><td>CTDE</td><td class="num">973</td><td class="num ci">819 to 1,071</td><td class="num">972</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_cb7f48a2.zip">Policy</a></td></tr>
+<tr><td class="num">1</td><td><a href="../../methods/ippo/">IPPO-500k</a></td><td>DTDE</td><td class="num">1,251</td><td class="num ci">1,080 to 1,531</td><td class="num">1,258</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_819330d6.zip">Policy</a></td></tr>
+<tr><td class="num">2</td><td><a href="../../methods/mappo/">MAPPO-500k</a></td><td>CTDE</td><td class="num">999</td><td class="num ci">951 to 1,057</td><td class="num">942</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_eff92f01.zip">Policy</a></td></tr>
+<tr><td class="num">3</td><td><a href="../../methods/happo/">HAPPO-500k</a></td><td>CTDE</td><td class="num">973</td><td class="num ci">819 to 1,071</td><td class="num">972</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/ant-4x2_cb7f48a2.zip">Policy</a></td></tr>
 </tbody></table></div>
 <h2>What is Ant 4x2?</h2>
 <p>Four agents share one four-legged robot. Each controls the two joints of one leg, and together they have to walk forward without flipping over. Each episode lasts up to 1,000 steps.</p>

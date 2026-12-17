@@ -4,7 +4,7 @@
 
 **An open benchmark and leaderboard for multi-agent reinforcement learning (MARL).** Every method runs on the same tasks and the same evaluation seeds in pinned environments, and every entry comes with a video and a downloadable policy.
 
-[Leaderboard](https://marlana-one.github.io/) · [Results by task](https://marlana-one.github.io/tasks/) · [Robot Arena: vote on blind matchups](https://marlana-one.github.io/#arena) · [Methodology](https://marlana-one.github.io/#methodology)
+[Leaderboard](https://marlana-one.github.io/) · [Results by task](https://marlana-one.github.io/tasks/) · [Methods explained](https://marlana-one.github.io/methods/) · [Robot Arena: vote on blind matchups](https://marlana-one.github.io/#arena) · [Methodology](https://marlana-one.github.io/#methodology)
 
 ## Results
 

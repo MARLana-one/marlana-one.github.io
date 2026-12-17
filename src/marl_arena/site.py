@@ -1,4 +1,4 @@
-"""Static, crawlable pages built from the leaderboard: one per task, plus sitemap and README table."""
+"""Static, crawlable pages: one per task and one per method, plus sitemap and README table."""
 
 from __future__ import annotations
 
@@ -7,6 +7,9 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+
+from .method_figures import FIGURES
+from .methods import METHODS, method_slug
 
 # The public address. Everything that needs an absolute URL reads it from here.
 SITE_URL = "https://marlana-one.github.io/"
@@ -138,7 +141,13 @@ th{background:var(--bar);font-weight:600}tr:last-child td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}.ci{color:var(--soft);font-size:12.5px}
 video{display:block;width:100%;max-width:640px;border:1px solid var(--rule);background:#080b09}
 figcaption{font-size:13px;color:var(--soft);margin-top:6px}
-ul{padding-left:20px}li{margin-bottom:6px}
+.fig{border:1px solid var(--rule);background:#fff;padding:14px;margin:22px 0}
+.fig svg{display:block;width:100%;min-width:760px;height:auto}.fig .pan{overflow-x:auto}
+.swipe{display:none}@media(max-width:820px){.swipe{display:block;font-size:12.5px;color:var(--soft);margin:0 0 8px}}
+.eq{font:19px/1.7 'Times New Roman',Times,serif;font-style:italic;background:var(--bar);border-left:3px solid var(--sage);padding:12px 16px;margin:0 0 12px;max-width:none;overflow-x:auto;white-space:nowrap}
+.eq sub,.eq sup{font-size:.68em;line-height:0}
+.facts{max-width:620px}.facts th{width:150px}.facts td{white-space:normal}
+ol{padding-left:22px;max-width:70ch}ul{padding-left:20px}li{margin-bottom:6px}
 footer{border-top:1px solid var(--rule);padding:18px 0 40px;font-size:13px;color:var(--soft)}
 """
 
@@ -272,7 +281,7 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 <body>
 <header class="top"><nav class="wrap" aria-label="Site">
 <a class="brand" href="{root}">MARLana One</a>
-<a href="{root}">Leaderboard</a><a href="{root}tasks/">Tasks</a><a href="{root}#methodology">Methodology</a><a href="{root}#arena">Robot Arena</a><a href="{_esc(REPO_URL)}">GitHub</a>
+<a href="{root}">Leaderboard</a><a href="{root}tasks/">Tasks</a><a href="{root}methods/">Methods</a><a href="{root}#methodology">Methodology</a><a href="{root}#arena">Robot Arena</a><a href="{_esc(REPO_URL)}">GitHub</a>
 </nav></header>
 <main class="wrap">
 {body}
@@ -281,6 +290,127 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 </body>
 </html>
 """
+
+
+def _method_link(name: str, root: str) -> str:
+    slug = method_slug(name)
+    return f'<a href="{root}methods/{slug}/">{_esc(name)}</a>' if slug else _esc(name)
+
+
+def _crumbs(*parts: tuple[str, str]) -> dict[str, Any]:
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(parts, 1)],
+    }
+
+
+def _method_results(slug: str, payload: dict[str, Any], live: list[str]) -> str:
+    trs = []
+    for t in live:
+        rows = payload["leaderboard"][t]
+        for r in rows:
+            if method_slug(str(r["method_name"])) != slug:
+                continue
+            trs.append(
+                f'<tr><td><a href="../../tasks/{_esc(t)}/">{_esc(task_name(t, payload["tasks"][t]))}</a></td><td>{_esc(str(r["method_name"]))}</td>'
+                f'<td class="num">{_num(r["iqm"])}</td><td class="num ci">{_ci(r)}</td><td class="num">{_steps(r["declared_training_steps"])}</td>'
+                f'<td class="num">{r["rank"]} of {len(rows)}</td><td class="num">{_num(rows[0]["iqm"])}</td></tr>'
+            )
+    if not trs:
+        return "<p>No entries on the leaderboard yet.</p>"
+    return f"""<div class="scroll"><table>
+<thead><tr><th>Task</th><th>Entry</th><th class="num">IQM</th><th class="num">95% CI</th><th class="num">Train steps</th><th class="num">Rank</th><th class="num">Top IQM</th></tr></thead>
+<tbody>
+{chr(10).join(trs)}
+</tbody></table></div>
+<p style="margin-top:12px">Scores can't be compared between tasks, and training steps differ between entries. Ranks include entries with more or less training. <a href="../../#methodology">How we score</a></p>"""
+
+
+def _method_page(slug: str, payload: dict[str, Any], live: list[str]) -> str:
+    m = METHODS[slug]
+    name, (title, authors, venue, year, link) = m["name"], m["paper"]
+    url = f"{SITE_URL}methods/{slug}/"
+    kind = "centralized training, decentralized execution" if m["type"] == "CTDE" else "decentralized training and execution"
+    paper = f'<a href="{link}">{_esc(title)}</a>, {_esc(authors)}, {_esc(venue)} {year}'
+    origin = m.get("origin")
+    others = " · ".join(f'<a href="../{s}/">{x["name"]}</a>' for s, x in METHODS.items() if s != slug)
+    vs_title, vs_text = m["versus"]
+    body = f"""<p class="crumbs"><a href="../../">Home</a> / <a href="../">Methods</a> / {name}</p>
+<h1>What is {name}?</h1>
+<p class="lead">{m["lead"]}</p>
+<figure class="fig"><p class="swipe">Swipe the diagram sideways to see part (b) →</p><div class="pan" tabindex="0" role="region" aria-label="{name} diagram">{FIGURES[slug.replace("-", "_")]()}</div>
+<figcaption>{m["caption"]} Diagram by MARLana One.</figcaption></figure>
+<div class="scroll facts"><table>
+<tr><th>Full name</th><td>{m["full"]}</td></tr>
+<tr><th>{"Based on" if origin else "Paper"}</th><td>{paper}</td></tr>
+<tr><th>Type</th><td>{m["type"]}: {kind}</td></tr>
+<tr><th>Data</th><td>{m["data"]}</td></tr>
+<tr><th>Critic sees</th><td>{m["critic"]}</td></tr>
+<tr><th>Builds on</th><td>{m["builds"]}</td></tr>
+</table></div>
+{f'<p class="note" style="margin-top:16px">{origin}</p>' if origin else ''}
+<h2>The problem</h2>
+<p>{m["problem"]}</p>
+<h2>How {name} works</h2>
+<ol>
+{chr(10).join(f"<li>{x}</li>" for x in m["steps"])}
+</ol>
+<h2>The key {"idea in one line" if slug == "mb-masac" else "equation"}</h2>
+<p class="eq">{m["eq"]}</p>
+<p>{m["eq_note"]}</p>
+<h2>What the paper found</h2>
+<p>{m["found"]}</p>
+<h2>{name} on our benchmark</h2>
+{_method_results(slug, payload, live)}
+<p><strong>How our version differs.</strong> {m["ours"]}</p>
+<h2>When to use it</h2>
+<p><strong>Good for:</strong> {m["good"]}</p>
+<p><strong>Watch out for:</strong> {m["watch"]}</p>
+<h2>{vs_title}</h2>
+<p>{vs_text}</p>
+<h2>Other methods</h2>
+<p>{others}</p>"""
+    plain = html.unescape(re.sub(r"<[^>]+>", "", m["lead"]))
+    article = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": f"What is {name}?",
+        "description": plain,
+        "url": url,
+        "isAccessibleForFree": True,
+        "author": {"@type": "Organization", "name": "MARLana One", "url": SITE_URL},
+        "about": {"@type": "Thing", "name": m["full"]},
+        "citation": {"@type": "ScholarlyArticle", "headline": title, "url": link, "datePublished": year},
+    }
+    ld = [article, _crumbs(("Home", SITE_URL), ("Methods", SITE_URL + "methods/"), (name, url))]
+    return _page("../../", f"What is {name}? Tutorial with diagram and results | MARLana One", plain, url, ld, body)
+
+
+def _methods_index() -> str:
+    trs = "\n".join(
+        f'<tr><td><a href="{s}/">{m["name"]}</a></td><td>{m["line"]}</td><td>{m["type"]}</td><td>{m["data"]}</td><td>{m["critic"]}</td></tr>'
+        for s, m in METHODS.items()
+    )
+    desc = "Short tutorials on IPPO, MAPPO, HAPPO, HASAC, MASAC, ISAC, MATD3, FACMAC, QMIX and MB-MASAC, each with a diagram, the key equation and benchmark results."
+    body = f"""<p class="crumbs"><a href="../">Home</a> / Methods</p>
+<h1>Multi-agent RL methods, explained</h1>
+<p class="lead">A short tutorial for every method on our leaderboard: one diagram, how it works, what the paper found, and how it scored here.</p>
+<div class="scroll"><table>
+<thead><tr><th>Method</th><th>In one line</th><th>Type</th><th>Data</th><th>Critic sees</th></tr></thead>
+<tbody>
+{trs}
+</tbody></table></div>
+<h2>Four terms to know</h2>
+<ul>
+<li><strong>Actor and critic:</strong> the actor chooses actions. The critic estimates how good the situation or action is, and is only needed during training.</li>
+<li><strong>CTDE</strong> (centralized training, decentralized execution): agents share information while learning, then act on their own.</li>
+<li><strong>DTDE</strong> (decentralized training and execution): each agent learns and acts on its own.</li>
+<li><strong>On-policy or off-policy:</strong> on-policy methods learn only from fresh data. Off-policy methods also reuse old data.</li>
+</ul>
+<h2>Where to start</h2>
+<p>New to this? Read <a href="ippo/">IPPO</a>, then <a href="mappo/">MAPPO</a>, then <a href="happo/">HAPPO</a>. Each one adds a single idea to the one before.</p>"""
+    return _page("../", "Multi-agent RL methods explained, with diagrams | MARLana One", desc, SITE_URL + "methods/", [], body)
 
 
 def _task_page(task_id: str, meta: dict[str, Any], rows: list[dict[str, Any]], others: list[tuple[str, str]]) -> str:
@@ -299,7 +429,7 @@ def _task_page(task_id: str, meta: dict[str, Any], rows: list[dict[str, Any]], o
         ckpt = r.get("checkpoint_url")
         weights = f'<a href="../../{_esc(str(ckpt))}">Policy</a>' if ckpt else ""
         trs.append(
-            f'<tr><td class="num">{r["rank"]}</td><td>{_esc(str(r["method_name"]))}</td>'
+            f'<tr><td class="num">{r["rank"]}</td><td>{_method_link(str(r["method_name"]), "../../")}</td>'
             f'<td>{_esc(str(r["info_class"]))}</td><td class="num">{_num(r["iqm"])}</td>'
             f'<td class="num ci">{_ci(r)}</td><td class="num">{_num(r["mean"])}</td>'
             f'<td class="num">{_steps(r["declared_training_steps"])}</td>'
@@ -338,15 +468,7 @@ def _task_page(task_id: str, meta: dict[str, Any], rows: list[dict[str, Any]], o
 {chr(10).join(f'<li><a href="../{_esc(t)}/">{_esc(n)}</a></li>' for t, n in others)}
 </ul>
 <p>Have a better policy? <a href="../../">Submit it to the leaderboard</a>.</p>"""
-    crumbs = {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE_URL},
-            {"@type": "ListItem", "position": 2, "name": "Tasks", "item": SITE_URL + "tasks/"},
-            {"@type": "ListItem", "position": 3, "name": name, "item": url},
-        ],
-    }
+    crumbs = _crumbs(("Home", SITE_URL), ("Tasks", SITE_URL + "tasks/"), (name, url))
     ld = [_dataset(f"{name} multi-agent RL benchmark results", f"{goal} {summary}", url, _updated(rows)), crumbs]
     return _page("../../", f"{name} benchmark: multi-agent RL results | MARLana One", description, url, ld, body)
 
@@ -403,8 +525,16 @@ def build_site(payload: dict[str, Any], web_dir: Path, readme: Path | None = Non
         page = _task_page(t, tasks[t], lb[t], [x for x in names if x[0] != t])
         (out / t / "index.html").write_text(page, encoding="utf-8")
 
+    guides = web_dir / "methods"
+    guides.mkdir(exist_ok=True)
+    (guides / "index.html").write_text(_methods_index(), encoding="utf-8")
+    for slug in METHODS:
+        (guides / slug).mkdir(exist_ok=True)
+        (guides / slug / "index.html").write_text(_method_page(slug, payload, live), encoding="utf-8")
+
     newest = max(_updated(lb[t]) for t in live)
     urls = [(SITE_URL, newest), (SITE_URL + "tasks/", newest)] + [(f"{SITE_URL}tasks/{t}/", _updated(lb[t])) for t in live]
+    urls += [(f"{SITE_URL}methods/{x}", newest) for x in ["", *(f"{s}/" for s in METHODS)]]
     (web_dir / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
@@ -430,6 +560,8 @@ def build_site(payload: dict[str, Any], web_dir: Path, readme: Path | None = Non
         text = _between(text, "SEO", "\n".join([head_tags(title, SITE_DESCRIPTION, SITE_URL), _json_ld(website), _json_ld(org), _json_ld(data)]))
         links = "\n".join(f'    <a href="./tasks/{_esc(t)}/">{_esc(n)}</a>' for t, n in names)
         text = _between(text, "TASK_LINKS", links)
+        guides_html = "\n".join(f'    <a href="./methods/{s}/">{m["name"]}</a>' for s, m in METHODS.items())
+        text = _between(text, "METHOD_LINKS", guides_html)
         text = _between(text, "SOCIAL", _social_links())
         home.write_text(text, encoding="utf-8")
 
