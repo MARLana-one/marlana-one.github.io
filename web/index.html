@@ -1229,6 +1229,11 @@
   .landing-more { margin-top: 18px; display: flex; gap: 10px; }
   @media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } .feature:nth-child(3) { padding-left: 0; border-left: 0; } }
   @media (max-width: 560px) { .features { grid-template-columns: 1fr; } .feature + .feature { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); } }
+  /* Field Map matrix: fit the page width instead of scrolling sideways */
+  #fieldMapView table { font-size: 13px; min-width: 760px; }
+  #fieldMapView th, #fieldMapView td { padding: 8px 9px; }
+  #fieldMapView td { white-space: normal; }
+  #fieldMapView td:first-child, #fieldMapView td:last-child { white-space: nowrap; }
   /* Look: built around our own robots. White page, one typeface, blue and orange from the robot's two brains. */
   html { font-size: 14px; }
   table, .mono-cell, .iqm-val, .iqm-ci, .spec-val, .col-rank { font-variant-numeric: tabular-nums; }
