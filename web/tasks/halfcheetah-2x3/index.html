@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HalfCheetah 2x3 benchmark: multi-agent RL results | MARLana One</title>
+<meta name="description" content="HalfCheetah 2x3 multi-agent RL results for 14 methods. HARL-HASAC-1M has the highest score on HalfCheetah 2x3, with an IQM of 5,880 (95% CI 4,967 to 6,475) after 1M training steps. HARL-HASAC-500k is next with 5,365 (95% CI 4,666 to 5,692). Their confidence intervals overlap, so the order of...">
+<link rel="canonical" href="https://marlana-one.github.io/tasks/halfcheetah-2x3/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARLana One">
+<meta property="og:title" content="HalfCheetah 2x3 benchmark: multi-agent RL results | MARLana One">
+<meta property="og:description" content="HalfCheetah 2x3 multi-agent RL results for 14 methods. HARL-HASAC-1M has the highest score on HalfCheetah 2x3, with an IQM of 5,880 (95% CI 4,967 to 6,475) after 1M training steps. HARL-HASAC-500k is next with 5,365 (95% CI 4,666 to 5,692). Their confidence intervals overlap, so the order of...">
+<meta property="og:url" content="https://marlana-one.github.io/tasks/halfcheetah-2x3/">
+<meta property="og:image" content="https://marlana-one.github.io/assets/social_card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARLana One: bring balance to the benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/marlana_one_logo.png">
+<link rel="stylesheet" href="../../tasks/tasks.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "HalfCheetah 2x3 multi-agent RL benchmark results", "description": "Two agents share one running robot. Each controls three of its six joints, and together they have to run forward as fast as possible. HARL-HASAC-1M has the highest score on HalfCheetah 2x3, with an IQM of 5,880 (95% CI 4,967 to 6,475) after 1M training steps. HARL-HASAC-500k is next with 5,365 (95% CI 4,666 to 5,692). Their confidence intervals overlap, so the order of those two is not settled. Training budgets differ between methods, so compare the steps column too.", "url": "https://marlana-one.github.io/tasks/halfcheetah-2x3/", "dateModified": "2026-12-13", "isAccessibleForFree": true, "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"], "creator": {"@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://marlana-one.github.io/leaderboard.json"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://marlana-one.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tasks", "item": "https://marlana-one.github.io/tasks/"}, {"@type": "ListItem", "position": 3, "name": "HalfCheetah 2x3", "item": "https://marlana-one.github.io/tasks/halfcheetah-2x3/"}]}</script>
+</head>
+<body>
+<header class="top"><nav class="wrap" aria-label="Site">
+<a class="brand" href="../../">MARLana One</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+</nav></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> / <a href="../">Tasks</a> / HalfCheetah 2x3</p>
+<h1>HalfCheetah 2x3: multi-agent RL results</h1>
+<p class="lead">HARL-HASAC-1M has the highest score on HalfCheetah 2x3, with an IQM of 5,880 (95% CI 4,967 to 6,475) after 1M training steps. HARL-HASAC-500k is next with 5,365 (95% CI 4,666 to 5,692). Their confidence intervals overlap, so the order of those two is not settled. Training budgets differ between methods, so compare the steps column too.</p>
+
+<h2>Leaderboard</h2>
+<div class="scroll"><table>
+<thead><tr><th class="num">Rank</th><th>Method</th><th>Type</th><th class="num">IQM</th><th class="num">95% CI</th><th class="num">Mean</th><th class="num">Train steps</th><th class="num">Seeds × episodes</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>HARL-HASAC-1M</td><td>CTDE</td><td class="num">5,880</td><td class="num ci">4,967 to 6,475</td><td class="num">5,801</td><td class="num">1M</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/halfcheetah-2x3_fd359683.zip">Policy</a></td></tr>
+<tr><td class="num">2</td><td>HARL-HASAC-500k</td><td>CTDE</td><td class="num">5,365</td><td class="num ci">4,666 to 5,692</td><td class="num">5,268</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/halfcheetah-2x3_7ecc87a7.zip">Policy</a></td></tr>
+<tr><td class="num">3</td><td>MASAC-150k</td><td>CTDE</td><td class="num">4,513</td><td class="num ci">4,251 to 4,698</td><td class="num">4,495</td><td class="num">150k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_masac.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_f757f431.zip">Policy</a></td></tr>
+<tr><td class="num">4</td><td>FACMAC-150k</td><td>CTDE</td><td class="num">3,992</td><td class="num ci">3,673 to 4,363</td><td class="num">3,787</td><td class="num">150k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_offpolicy.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_ee867eb2.zip">Policy</a></td></tr>
+<tr><td class="num">5</td><td>MB-MASAC-100k</td><td>CTDE</td><td class="num">3,245</td><td class="num ci">2,699 to 3,696</td><td class="num">3,220</td><td class="num">100k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_mbpo.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_fec77872.zip">Policy</a></td></tr>
+<tr><td class="num">6</td><td>HARL-HAPPO-500k</td><td>CTDE</td><td class="num">2,928</td><td class="num ci">2,183 to 3,482</td><td class="num">2,865</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/halfcheetah-2x3_fa71b3da.zip">Policy</a></td></tr>
+<tr><td class="num">7</td><td>HARL-MATD3-500k</td><td>CTDE</td><td class="num">2,285</td><td class="num ci">1,389 to 6,247</td><td class="num">3,055</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/halfcheetah-2x3_b199eb4e.zip">Policy</a></td></tr>
+<tr><td class="num">8</td><td>MATD3-150k</td><td>CTDE</td><td class="num">2,214</td><td class="num ci">1,731 to 2,741</td><td class="num">2,117</td><td class="num">150k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_offpolicy.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_cdefe8e7.zip">Policy</a></td></tr>
+<tr><td class="num">9</td><td>MAPPO-500k</td><td>CTDE</td><td class="num">2,095</td><td class="num ci">1,780 to 2,381</td><td class="num">2,059</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_df24a689.zip">Policy</a></td></tr>
+<tr><td class="num">10</td><td>IPPO-500k</td><td>DTDE</td><td class="num">1,462</td><td class="num ci">1,131 to 1,816</td><td class="num">1,389</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_8677c402.zip">Policy</a></td></tr>
+<tr><td class="num">11</td><td>ISAC-150k</td><td>DTDE</td><td class="num">1,377</td><td class="num ci">1,090 to 1,780</td><td class="num">1,300</td><td class="num">150k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_masac.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_edfd122b.zip">Policy</a></td></tr>
+<tr><td class="num">12</td><td>MAPPO-Shared-500k</td><td>CTDE</td><td class="num">968</td><td class="num ci">-154 to 1,841</td><td class="num">912</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_b39190d1.zip">Policy</a></td></tr>
+<tr><td class="num">13</td><td>HARL-MAPPO-500k</td><td>CTDE</td><td class="num">764</td><td class="num ci">677 to 814</td><td class="num">691</td><td class="num">500k</td><td class="num">3 × 16</td><td><a href="https://github.com/PKU-MARL/HARL">Code</a> <a href="../../checkpoints/halfcheetah-2x3_c7e51542.zip">Policy</a></td></tr>
+<tr><td class="num">14</td><td>Random-MLP-Baseline</td><td>DTDE</td><td class="num">3.57</td><td class="num ci">-3.24 to 11.7</td><td class="num">3.98</td><td class="num">untrained</td><td class="num">2 × 4</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/export_baseline.py">Code</a> <a href="../../checkpoints/halfcheetah-2x3_4bb5dd37.zip">Policy</a></td></tr>
+</tbody></table></div>
+<h2>What is HalfCheetah 2x3?</h2>
+<p>Two agents share one running robot. Each controls three of its six joints, and together they have to run forward as fast as possible. Each episode lasts up to 1,000 steps.</p>
+<p><strong>Score:</strong> Return over 1,000 steps: forward speed minus a small cost for effort. Higher is better.</p>
+<h2>Watch HARL-HASAC-1M</h2>
+<figure><video controls muted loop playsinline preload="metadata" src="../../videos/halfcheetah-2x3_fd359683.mp4"></video><figcaption>One evaluation run of the top-ranked method on HalfCheetah 2x3.</figcaption></figure>
+<h2>How we test</h2>
+<p>We run every exported ONNX policy in the same pinned environment, on the same evaluation seeds. IQM is the average of the middle half of the episode scores, which limits the effect of lucky and unlucky runs. The 95% interval accounts for differences between training seeds as well as between episodes.</p>
+<p>CTDE methods use shared information during training but act on their own observations. DTDE methods train and act independently. Training steps are reported by whoever trained the method. <a href="../../#methodology">Full methodology</a></p>
+<h2>More tasks</h2>
+<ul>
+<li><a href="../halfcheetah-6x1/">HalfCheetah 6x1</a></li>
+<li><a href="../ant-4x2/">Ant 4x2</a></li>
+<li><a href="../ant-2x4/">Ant 2x4</a></li>
+<li><a href="../walker2d-2x3/">Walker2d 2x3</a></li>
+<li><a href="../mpe-simple-spread/">MPE Simple Spread</a></li>
+<li><a href="../mpe-simple-reference/">MPE Simple Reference</a></li>
+<li><a href="../vmas-balance/">VMAS Balance</a></li>
+<li><a href="../vmas-transport/">VMAS Transport</a></li>
+<li><a href="../lbf-8x8-2p-2f-coop/">Level-Based Foraging 8x8-2p-2f-coop</a></li>
+<li><a href="../lbf-8x8-3p-3f/">Level-Based Foraging 8x8-3p-3f</a></li>
+</ul>
+<p>Have a better policy? <a href="../../">Submit it to the leaderboard</a>.</p>
+</main>
+<footer><div class="wrap">MARLana One: reliable benchmarks for multi-agent reinforcement learning. <a href="../../leaderboard.json">Download all results (JSON)</a></div></footer>
+</body>
+</html>

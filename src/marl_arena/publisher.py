@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from marl_arena.site import build_site
 from marl_arena.store import LocalRunStore
 from marl_arena.tasks import TASKS
 
@@ -175,5 +176,7 @@ def publish_leaderboard(
     payload = build_leaderboard_payload(store)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    _prerender_index_html(payload, output_path.parent / "index.html")
+    web_dir = output_path.parent
+    _prerender_index_html(payload, web_dir / "index.html")
+    build_site(payload, web_dir, readme=web_dir.parent / "README.md")
     return payload

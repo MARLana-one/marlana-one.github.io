@@ -129,7 +129,7 @@ jobs:
           git config user.name "marlana-one-bot"
           git config user.email "marlana-one-bot@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add data/runs web/leaderboard.json web/videos web/checkpoints
+          git add data/runs web README.md
           git commit -m "Add verified submission: ${METHOD_NAME} on ${TASK_ID} (#${ISSUE_NUMBER})"
           git push -u origin "$BRANCH"
           gh pr create \

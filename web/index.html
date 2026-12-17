@@ -3,7 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MARLana One — Multi-Agent Reinforcement Learning Benchmark</title>
+<title>MARLana One: Multi-Agent Reinforcement Learning Benchmark</title>
+<!-- SEO_START -->
+<meta name="description" content="Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run.">
+<link rel="canonical" href="https://marlana-one.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARLana One">
+<meta property="og:title" content="MARLana One: Multi-Agent Reinforcement Learning Benchmark">
+<meta property="og:description" content="Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run.">
+<meta property="og:url" content="https://marlana-one.github.io/">
+<meta property="og:image" content="https://marlana-one.github.io/assets/social_card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARLana One: bring balance to the benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MARLana One", "url": "https://marlana-one.github.io/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "MARLana One multi-agent RL leaderboard", "description": "Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run.", "url": "https://marlana-one.github.io/", "dateModified": "2026-12-13", "isAccessibleForFree": true, "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"], "creator": {"@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://marlana-one.github.io/leaderboard.json"}]}</script>
+<!-- SEO_END -->
 <link rel="icon" type="image/png" href="./assets/marlana_one_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -203,6 +219,9 @@
     margin: 0 auto;
     padding: 0 20px;
   }
+
+  .task-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 28px; font-size: 12.5px; }
+  .task-links a { color: var(--ink-secondary); text-underline-offset: 3px; }
 
   /* 2. Page Header */
   .hero {
@@ -1363,7 +1382,7 @@
         <div class="submit-footer">
           <div class="code-box" style="flex: 1; padding: 8px 12px;" id="recordCmd"></div>
           <button class="btn btn-secondary" id="copyRecordBtn" type="button">Copy Prep Cmd</button>
-          <a class="btn btn-primary" id="submitGithubBtn" href="https://github.com/MARLana-one/marlana-one.github.io/issues/new" target="_blank" rel="noopener" style="text-decoration: none;">Submit on GitHub &rarr;</a>
+          <a class="btn btn-primary" id="submitGithubBtn" href="https://github.com/marlana-one/marlana-one.github.io/issues/new" target="_blank" rel="noopener" style="text-decoration: none;">Submit on GitHub &rarr;</a>
         </div>
         <p class="auto-note" id="submitAutoNote">1. Validate &amp; zip your ONNX policies. 2. Click "Submit on GitHub" and drag &amp; drop the .zip into the pre-filled issue.</p>
 
@@ -1696,10 +1715,27 @@
     </section>
   </main>
 
+  <nav class="container task-links" aria-label="Results by task">
+    <a href="./tasks/"><strong>Results by task</strong></a>
+    <!-- TASK_LINKS_START -->
+    <a href="./tasks/halfcheetah-2x3/">HalfCheetah 2x3</a>
+    <a href="./tasks/halfcheetah-6x1/">HalfCheetah 6x1</a>
+    <a href="./tasks/ant-4x2/">Ant 4x2</a>
+    <a href="./tasks/ant-2x4/">Ant 2x4</a>
+    <a href="./tasks/walker2d-2x3/">Walker2d 2x3</a>
+    <a href="./tasks/mpe-simple-spread/">MPE Simple Spread</a>
+    <a href="./tasks/mpe-simple-reference/">MPE Simple Reference</a>
+    <a href="./tasks/vmas-balance/">VMAS Balance</a>
+    <a href="./tasks/vmas-transport/">VMAS Transport</a>
+    <a href="./tasks/lbf-8x8-2p-2f-coop/">Level-Based Foraging 8x8-2p-2f-coop</a>
+    <a href="./tasks/lbf-8x8-3p-3f/">Level-Based Foraging 8x8-3p-3f</a>
+<!-- TASK_LINKS_END -->
+  </nav>
+
   <footer class="container footer">
     <span>MARLana One — Reliable Benchmarks for MARL</span>
     <span class="footer-sub">
-      <a href="https://github.com/MARLana-one/marlana-one.github.io" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">GitHub</a>
+      <a href="https://github.com/marlana-one/marlana-one.github.io" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">GitHub</a>
       ·
       <button id="citeToggleBtn" type="button" style="background:none;border:none;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;">Cite (BibTeX)</button>
       · Pinned ONNX contract · Deterministic seeds
@@ -1713,10 +1749,10 @@
       </div>
       <pre id="bibtexCode" style="margin:0;font-family:var(--mono);font-size:12px;line-height:1.5;overflow-x:auto;color:var(--ink);">@misc{marlanaone2026,
   title  = {MARLana One: Reproducible ONNX-Verified Benchmarks for Multi-Agent Reinforcement Learning},
-  author = {MARLana One},
+  author = {{MARLana One}},
   year   = {2026},
   url    = {https://marlana-one.github.io/},
-  note   = {GitHub repository: https://github.com/MARLana-one/marlana-one.github.io}
+  note   = {GitHub repository: https://github.com/marlana-one/marlana-one.github.io}
 }</pre>
     </div>
   </div>
@@ -1996,7 +2032,7 @@
       title: issueTitle,
       body: issueBody
     });
-    els.submitGithubBtn.href = `https://github.com/MARLana-one/marlana-one.github.io/issues/new?${ghParams.toString()}`;
+    els.submitGithubBtn.href = `https://github.com/marlana-one/marlana-one.github.io/issues/new?${ghParams.toString()}`;
 
     const slug = method.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'submission';
     els.recordCmd.textContent = `$ uv run marl-arena check my_submission/policies --task ${taskId} && zip -r ${slug}.zip my_submission/policies`;
@@ -2624,7 +2660,7 @@
   const BENCH_LABELS = { mamujoco: 'MaMuJoCo', mpe: 'MPE', vmas: 'VMAS', lbf: 'LBF', smac: 'SMAC/SMAX', bidex: 'Bi-DexHands' };
   const FIELD_PAPERS = [
     // Model-Free On-Policy
-    { id: 'IPPO', label: 'IPPO', venue: 'arXiv 2020', year: 2020, type: 'Model-Free On-Policy', exec: 'DTDE', live: true, x: 95, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/2011.09533', code: 'https://github.com/MARLana-one/marlana-one.github.io/blob/main/examples/train_ppo.py' },
+    { id: 'IPPO', label: 'IPPO', venue: 'arXiv 2020', year: 2020, type: 'Model-Free On-Policy', exec: 'DTDE', live: true, x: 95, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/2011.09533', code: 'https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py' },
     { id: 'MAPPO', label: 'MAPPO', venue: 'NeurIPS 2022', year: 2022, type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 78, benchmarks: { mamujoco: 1, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 1 }, status: 'Live', paper: 'https://arxiv.org/abs/2103.01955', code: 'https://github.com/marlbenchmark/on-policy' },
     { id: 'HAPPO', label: 'HAPPO', venue: 'ICLR 2022', year: 2022, type: 'Model-Free On-Policy', exec: 'CTDE', live: true, x: 215, y: 146, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'Live (HARL)', paper: 'https://arxiv.org/abs/2109.11251', code: 'https://github.com/PKU-MARL/HARL' },
     { id: 'HyperMARL', label: 'HyperMARL', venue: 'NeurIPS 2025', year: 2025, type: 'Hypernetwork CTDE', exec: 'CTDE', live: false, x: 95, y: 214, benchmarks: { mamujoco: 0, mpe: 1, vmas: 1, lbf: 1, smac: 1, bidex: 0 }, status: 'Planned', paper: 'https://arxiv.org/abs/2412.04233', code: 'https://github.com/KaleabTessera/HyperMARL' },
@@ -2638,7 +2674,7 @@
     { id: 'MAMBA', label: 'MAMBA', venue: 'NeurIPS 2022', year: 2022, type: 'Model-Based RSSM', exec: 'Comm', live: false, x: 645, y: 78, benchmarks: { mamujoco: 0, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTCE/Comm (Soon)', paper: 'https://arxiv.org/abs/2205.15023', code: 'https://github.com/jbr-ai-labs/mamba' },
     { id: 'MARIE', label: 'MARIE', venue: 'ICLR 2025', year: 2025, type: 'Model-Based Transf.', exec: 'CTDE*', live: false, x: 645, y: 146, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 1, bidex: 0 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2406.15836', code: 'https://github.com/breez3young/MARIE' },
     { id: 'DIMA', label: 'DIMA', venue: 'NeurIPS 2025', year: 2025, type: 'Model-Based Diff.', exec: 'CTDE*', live: false, x: 645, y: 214, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 1 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2505.20922', code: 'https://github.com/breez3young/DIMA' },
-    { id: 'MB-MASAC', label: 'MB-MASAC', venue: 'Baseline (MBPO)', year: 2019, type: 'Model-Based MBPO', exec: 'CTDE', live: true, x: 645, y: 274, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/1906.08253', code: 'https://github.com/MARLana-one/marlana-one.github.io/blob/main/examples/train_mbpo.py' },
+    { id: 'MB-MASAC', label: 'MB-MASAC', venue: 'Baseline (MBPO)', year: 2019, type: 'Model-Based MBPO', exec: 'CTDE', live: true, x: 645, y: 274, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'Live', paper: 'https://arxiv.org/abs/1906.08253', code: 'https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_mbpo.py' },
     // Diffusion / Flow & Centralized
     { id: 'MAT', label: 'MAT / CMAT', venue: 'NeurIPS 22 / 25', year: 2025, type: 'Seq. Transformer', exec: 'CTCE', live: false, x: 845, y: 78, benchmarks: { mamujoco: 1, mpe: 0, vmas: 0, lbf: 0, smac: 1, bidex: 1 }, status: 'CTCE (Soon)', paper: 'https://arxiv.org/abs/2205.14953', code: 'https://github.com/PKU-MARL/Multi-Agent-Transformer' },
     { id: 'OMAD', label: 'OMAD', venue: 'ICML 2026', year: 2026, type: 'Online Diffusion', exec: 'CTDE*', live: false, x: 845, y: 158, benchmarks: { mamujoco: 1, mpe: 1, vmas: 0, lbf: 0, smac: 0, bidex: 0 }, status: 'CTDE-Audit', paper: 'https://arxiv.org/abs/2602.18291', code: 'https://github.com/lizr16/OMAD' },

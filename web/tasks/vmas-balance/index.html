@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VMAS Balance benchmark: multi-agent RL results | MARLana One</title>
+<meta name="description" content="VMAS Balance multi-agent RL results for 6 methods. MAPPO-Shared-200k has the highest score on VMAS Balance, with an IQM of 38.3 (95% CI 34.3 to 41.8) after 200k training steps. HAPPO-200k is next with 36.9 (95% CI 32.5 to 40.8). Their confidence intervals overlap, so the order of those two is...">
+<link rel="canonical" href="https://marlana-one.github.io/tasks/vmas-balance/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARLana One">
+<meta property="og:title" content="VMAS Balance benchmark: multi-agent RL results | MARLana One">
+<meta property="og:description" content="VMAS Balance multi-agent RL results for 6 methods. MAPPO-Shared-200k has the highest score on VMAS Balance, with an IQM of 38.3 (95% CI 34.3 to 41.8) after 200k training steps. HAPPO-200k is next with 36.9 (95% CI 32.5 to 40.8). Their confidence intervals overlap, so the order of those two is...">
+<meta property="og:url" content="https://marlana-one.github.io/tasks/vmas-balance/">
+<meta property="og:image" content="https://marlana-one.github.io/assets/social_card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARLana One: bring balance to the benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/marlana_one_logo.png">
+<link rel="stylesheet" href="../../tasks/tasks.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "VMAS Balance multi-agent RL benchmark results", "description": "Three agents carry a package on a beam to a goal without dropping it. MAPPO-Shared-200k has the highest score on VMAS Balance, with an IQM of 38.3 (95% CI 34.3 to 41.8) after 200k training steps. HAPPO-200k is next with 36.9 (95% CI 32.5 to 40.8). Their confidence intervals overlap, so the order of those two is not settled. Training budgets differ between methods, so compare the steps column too.", "url": "https://marlana-one.github.io/tasks/vmas-balance/", "dateModified": "2026-12-07", "isAccessibleForFree": true, "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"], "creator": {"@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://marlana-one.github.io/leaderboard.json"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://marlana-one.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Tasks", "item": "https://marlana-one.github.io/tasks/"}, {"@type": "ListItem", "position": 3, "name": "VMAS Balance", "item": "https://marlana-one.github.io/tasks/vmas-balance/"}]}</script>
+</head>
+<body>
+<header class="top"><nav class="wrap" aria-label="Site">
+<a class="brand" href="../../">MARLana One</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+</nav></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> / <a href="../">Tasks</a> / VMAS Balance</p>
+<h1>VMAS Balance: multi-agent RL results</h1>
+<p class="lead">MAPPO-Shared-200k has the highest score on VMAS Balance, with an IQM of 38.3 (95% CI 34.3 to 41.8) after 200k training steps. HAPPO-200k is next with 36.9 (95% CI 32.5 to 40.8). Their confidence intervals overlap, so the order of those two is not settled. Training budgets differ between methods, so compare the steps column too.</p>
+
+<h2>Leaderboard</h2>
+<div class="scroll"><table>
+<thead><tr><th class="num">Rank</th><th>Method</th><th>Type</th><th class="num">IQM</th><th class="num">95% CI</th><th class="num">Mean</th><th class="num">Train steps</th><th class="num">Seeds × episodes</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>MAPPO-Shared-200k</td><td>CTDE</td><td class="num">38.3</td><td class="num ci">34.3 to 41.8</td><td class="num">37.2</td><td class="num">200k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/vmas-balance_21588210.zip">Policy</a></td></tr>
+<tr><td class="num">2</td><td>HAPPO-200k</td><td>CTDE</td><td class="num">36.9</td><td class="num ci">32.5 to 40.8</td><td class="num">34.7</td><td class="num">200k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/vmas-balance_2fcfd30a.zip">Policy</a></td></tr>
+<tr><td class="num">3</td><td>MAPPO-200k</td><td>CTDE</td><td class="num">34.3</td><td class="num ci">24.9 to 41.5</td><td class="num">33.1</td><td class="num">200k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/vmas-balance_0ef4cc96.zip">Policy</a></td></tr>
+<tr><td class="num">4</td><td>IPPO-200k</td><td>DTDE</td><td class="num">31.4</td><td class="num ci">25.8 to 39.6</td><td class="num">31.3</td><td class="num">200k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_ppo.py">Code</a> <a href="../../checkpoints/vmas-balance_66ab0de5.zip">Policy</a></td></tr>
+<tr><td class="num">5</td><td>MASAC-60k</td><td>CTDE</td><td class="num">13.8</td><td class="num ci">7.78 to 18.9</td><td class="num">13.8</td><td class="num">60k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_masac.py">Code</a> <a href="../../checkpoints/vmas-balance_9c78aa03.zip">Policy</a></td></tr>
+<tr><td class="num">6</td><td>FACMAC-60k</td><td>CTDE</td><td class="num">-9.97</td><td class="num ci">-14.2 to -2.89</td><td class="num">-8.61</td><td class="num">60k</td><td class="num">3 × 16</td><td><a href="https://github.com/marlana-one/marlana-one.github.io/blob/main/examples/train_offpolicy.py">Code</a> <a href="../../checkpoints/vmas-balance_c9ea7f93.zip">Policy</a></td></tr>
+</tbody></table></div>
+<h2>What is VMAS Balance?</h2>
+<p>Three agents carry a package on a beam to a goal without dropping it. Each episode lasts up to 100 steps.</p>
+<p><strong>Score:</strong> Return over up to 100 steps. Higher is better.</p>
+<h2>Watch MAPPO-Shared-200k</h2>
+<figure><video controls muted loop playsinline preload="metadata" src="../../videos/vmas-balance_21588210.mp4"></video><figcaption>One evaluation run of the top-ranked method on VMAS Balance.</figcaption></figure>
+<h2>How we test</h2>
+<p>We run every exported ONNX policy in the same pinned environment, on the same evaluation seeds. IQM is the average of the middle half of the episode scores, which limits the effect of lucky and unlucky runs. The 95% interval accounts for differences between training seeds as well as between episodes.</p>
+<p>CTDE methods use shared information during training but act on their own observations. DTDE methods train and act independently. Training steps are reported by whoever trained the method. <a href="../../#methodology">Full methodology</a></p>
+<h2>More tasks</h2>
+<ul>
+<li><a href="../halfcheetah-2x3/">HalfCheetah 2x3</a></li>
+<li><a href="../halfcheetah-6x1/">HalfCheetah 6x1</a></li>
+<li><a href="../ant-4x2/">Ant 4x2</a></li>
+<li><a href="../ant-2x4/">Ant 2x4</a></li>
+<li><a href="../walker2d-2x3/">Walker2d 2x3</a></li>
+<li><a href="../mpe-simple-spread/">MPE Simple Spread</a></li>
+<li><a href="../mpe-simple-reference/">MPE Simple Reference</a></li>
+<li><a href="../vmas-transport/">VMAS Transport</a></li>
+<li><a href="../lbf-8x8-2p-2f-coop/">Level-Based Foraging 8x8-2p-2f-coop</a></li>
+<li><a href="../lbf-8x8-3p-3f/">Level-Based Foraging 8x8-3p-3f</a></li>
+</ul>
+<p>Have a better policy? <a href="../../">Submit it to the leaderboard</a>.</p>
+</main>
+<footer><div class="wrap">MARLana One: reliable benchmarks for multi-agent reinforcement learning. <a href="../../leaderboard.json">Download all results (JSON)</a></div></footer>
+</body>
+</html>
