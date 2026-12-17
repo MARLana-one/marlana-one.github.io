@@ -12,6 +12,14 @@ from typing import Any
 SITE_URL = "https://marlana-one.github.io/"
 REPO_URL = "https://github.com/marlana-one/marlana-one.github.io"
 
+SOCIAL_LINKS = [
+    ("YouTube", "https://www.youtube.com/@MARLana_1"),
+    ("X", "https://x.com/MARLana_one"),
+    ("Medium", "https://medium.com/@Marlana-one"),
+    ("Dev.to", "https://dev.to/marlana-one"),
+    ("GitHub", REPO_URL),
+]
+
 SITE_DESCRIPTION = (
     "Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, "
     "MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run."
@@ -225,6 +233,10 @@ def _dataset(name: str, description: str, url: str, updated: str) -> dict[str, A
     }
 
 
+def _social_links() -> str:
+    return " · ".join(f'<a href="{_esc(u)}" target="_blank" rel="me noopener">{_esc(n)}</a>' for n, u in SOCIAL_LINKS)
+
+
 def head_tags(title: str, description: str, url: str) -> str:
     t, d, u, img = _esc(title), _esc(description), _esc(url), SITE_URL + "assets/social_card.jpg"
     return "\n".join(
@@ -265,7 +277,7 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 <main class="wrap">
 {body}
 </main>
-<footer><div class="wrap">MARLana One: reliable benchmarks for multi-agent reinforcement learning. <a href="{root}leaderboard.json">Download all results (JSON)</a></div></footer>
+<footer><div class="wrap">MARLana One: reliable benchmarks for multi-agent reinforcement learning. <a href="{root}leaderboard.json">Download all results (JSON)</a><br>Follow us: {_social_links()}</div></footer>
 </body>
 </html>
 """
@@ -406,10 +418,19 @@ def build_site(payload: dict[str, Any], web_dir: Path, readme: Path | None = Non
         text = home.read_text(encoding="utf-8")
         title = "MARLana One: Multi-Agent Reinforcement Learning Benchmark"
         website = {"@context": "https://schema.org", "@type": "WebSite", "name": "MARLana One", "url": SITE_URL}
+        org = {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            "name": "MARLana One",
+            "url": SITE_URL,
+            "logo": SITE_URL + "assets/marlana_one_logo.png",
+            "sameAs": [u for _, u in SOCIAL_LINKS],
+        }
         data = _dataset("MARLana One multi-agent RL leaderboard", SITE_DESCRIPTION, SITE_URL, newest)
-        text = _between(text, "SEO", "\n".join([head_tags(title, SITE_DESCRIPTION, SITE_URL), _json_ld(website), _json_ld(data)]))
+        text = _between(text, "SEO", "\n".join([head_tags(title, SITE_DESCRIPTION, SITE_URL), _json_ld(website), _json_ld(org), _json_ld(data)]))
         links = "\n".join(f'    <a href="./tasks/{_esc(t)}/">{_esc(n)}</a>' for t, n in names)
         text = _between(text, "TASK_LINKS", links)
+        text = _between(text, "SOCIAL", _social_links())
         home.write_text(text, encoding="utf-8")
 
     if readme is not None and readme.is_file():
