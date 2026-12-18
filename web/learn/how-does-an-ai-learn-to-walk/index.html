@@ -170,13 +170,15 @@ for update in range(1000):
 <li><strong>Tries last about 160 steps and earn about 1.8 points per step.</strong> Standing still earns only 1 per step, so the robot is moving forward and then falling. It found the same dive our HASAC run found at 17 minutes, the shortcut from Episode 3.</li>
 </ul>
 <p>So this tiny script reproduces the first part of the video: from "falls instantly" to "dives forward". Getting past the dive to a real walk takes the ideas the rest of the series covers. A <strong>critic</strong> that predicts future reward (instead of only waiting for G), more careful update steps (PPO), and keeping actions random on purpose (SAC). The HASAC run in the video uses all of these.</p>
-<p><strong>Things to try:</strong>
-- Change <code>lr</code> to <code>1e-3</code> or <code>1e-4</code> and see how the curve changes.
-- Change the starting noise <code>-0.5</code> in <code>log_std</code> to <code>0.0</code> (more noise) or <code>-1.5</code> (less).
-- Remove the line that normalizes <code>adv</code>. What happens?</p>
+<p><strong>Things to try:</strong></p>
+<ul>
+<li>Change <code>lr</code> to <code>1e-3</code> or <code>1e-4</code> and see how the curve changes.</li>
+<li>Change the starting noise <code>-0.5</code> in <code>log_std</code> to <code>0.0</code> (more noise) or <code>-1.5</code> (less).</li>
+<li>Remove the line that normalizes <code>adv</code>. What happens?</li>
+</ul>
 <h2>Next: the robot has two brains</h2>
 <p>In the video, one leg is blue and the other is orange. That's not decoration. This robot is controlled by <strong>two separate policies</strong>, one per leg, and neither can see the whole body. That's multi-agent reinforcement learning, and it's Episode 2.</p>
-<hr>
+<p><strong>Keep going:</strong></p>
 <ul>
 <li><strong>The whole series on YouTube:</strong> <a href="https://www.youtube.com/playlist?list=PLfAYxirwjCIM">MARL 101 playlist</a></li>
 <li><strong>Every method we benchmark, explained with diagrams:</strong> <a href="https://marlana-one.github.io/methods/">marlana-one.github.io/methods</a></li>

@@ -96,3 +96,16 @@ def test_lessons_render_images_code_and_video():
         assert f"youtube.com/embed/{video}" in page
         assert page.count("<figure><img") >= 1 and "<pre><code" in page
         assert "<table" not in page                          # Medium import drops tables
+
+
+def test_lesson_lists_are_real_lists():
+    import re
+    from pathlib import Path
+
+    from marl_arena.learn import LESSONS, lesson_html
+
+    root = Path(__file__).resolve().parents[1] / "tutorials" / "marl101"
+    for _, (_, src, _, _, video) in LESSONS.items():
+        page = lesson_html(root / src, video)
+        assert not re.search(r"<p>[^<]*(?:<[^/][^>]*>[^<]*</[^>]*>[^<]*)*\n- ", page)   # a list glued to the line above
+        assert "<hr" not in page                                                       # Medium's importer stops at <hr>
