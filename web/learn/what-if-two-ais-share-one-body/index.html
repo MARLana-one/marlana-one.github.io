@@ -56,7 +56,8 @@
 <li>the torso: its height, its tilt, and 3 velocities;</li>
 <li>the other leg's <strong>hip angle</strong>, and nothing else from that leg.</li>
 </ul>
-<p>So blue never sees orange's knee or ankle, and it doesn't know how fast orange's leg is moving. The same goes for orange. The video shows this by fading out the parts each agent can't see.</p>
+<p>So blue never sees orange's knee or ankle, and it doesn't know how fast orange's leg is moving. The same goes for orange. The video shows this by fading out the parts each agent can't see:</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/views.jpg" alt="The same moment three ways: the whole robot (17 numbers), what blue sees (12 numbers), what orange sees (12 numbers). The other leg's knee and foot fade out" loading="lazy"><figcaption>The same moment three ways: the whole robot (17 numbers), what blue sees (12 numbers), what orange sees (12 numbers). The other leg's knee and foot fade out</figcaption></figure>
 <p>This is called <strong>partial observability</strong>, and it's the normal case in multi-agent problems. Players on a football team, cars at a crossing and robots in a warehouse all see the world from where they stand.</p>
 <h2>One shared reward</h2>
 <p>Both agents get the same reward, the one from Episode 1:</p>
