@@ -20,6 +20,12 @@ LESSONS: dict[str, tuple[int, str, str, str, str]] = {
         "A robot learns to walk from scratch: the loop, the reward, the score, and a 60-line PyTorch REINFORCE you can run yourself.",
         "ulNvBaxuSfQ",
     ),
+    "what-if-two-ais-share-one-body": (
+        2, "02.md", "MARL 101 #2: What if two AIs share one body? (with PyTorch code)",
+        "The walker is two agents, one per leg, each seeing only part of the robot and sharing one reward. "
+        "Partial observations, the switch-off test, and two REINFORCE policies in PyTorch.",
+        "9Y13QXy8yqc",
+    ),
 }
 
 

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARL 101 #2: What if two AIs share one body? (with PyTorch code) | MARLana One</title>
+<meta name="description" content="The walker is two agents, one per leg, each seeing only part of the robot and sharing one reward. Partial observations, the switch-off test, and two REINFORCE policies in PyTorch.">
+<link rel="canonical" href="https://marlana-one.github.io/learn/what-if-two-ais-share-one-body/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARLana One">
+<meta property="og:title" content="MARL 101 #2: What if two AIs share one body? (with PyTorch code) | MARLana One">
+<meta property="og:description" content="The walker is two agents, one per leg, each seeing only part of the robot and sharing one reward. Partial observations, the switch-off test, and two REINFORCE policies in PyTorch.">
+<meta property="og:url" content="https://marlana-one.github.io/learn/what-if-two-ais-share-one-body/">
+<meta property="og:image" content="https://marlana-one.github.io/assets/social_card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARLana One: bring balance to the benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/marlana_one_logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="../../tasks/tasks.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MARL 101 #2: What if two AIs share one body? (with PyTorch code)", "description": "The walker is two agents, one per leg, each seeing only part of the robot and sharing one reward. Partial observations, the switch-off test, and two REINFORCE policies in PyTorch.", "url": "https://marlana-one.github.io/learn/what-if-two-ais-share-one-body/", "author": {"@type": "Organization", "name": "MARLana One"}, "isPartOf": {"@type": "CreativeWorkSeries", "name": "MARL 101"}}</script>
+</head>
+<body>
+<header class="top"><nav class="wrap" aria-label="Site">
+<a class="brand" href="../../">MARLana One</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../methods/">Methods</a><a href="../../learn/">MARL 101</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+</nav></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> / <a href="../">MARL 101</a> / #2</p>
+<article class="lesson">
+<h1>MARL 101 #2: What if two AIs share one body? (with PyTorch code)</h1>
+<p><em>MARL 101 is a short series on multi-agent reinforcement learning. Each episode is a 45-second video plus this written version, with the math and the numbers behind it. <a href="https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/">Episode 1</a> taught one robot to walk. Episode 2 reveals that the robot was never one AI.</em></p>
+<figure class="video"><iframe src="https://www.youtube.com/embed/9Y13QXy8yqc" title="MARL 101 video" allowfullscreen loading="lazy"></iframe></figure>
+
+<p>Watch on YouTube: <a href="https://youtube.com/shorts/9Y13QXy8yqc">youtube.com/shorts/9Y13QXy8yqc</a></p>
+
+<h2>Plot twist: two brains</h2>
+<p>The walker from Episode 1 has six motors, three in each leg. In the video, one leg is blue and the other is orange. That's because it is controlled by <strong>two separate policies</strong>:</p>
+<ul>
+<li><strong>blue</strong> (agent 1) drives the right leg: hip, knee and ankle;</li>
+<li><strong>orange</strong> (agent 2) drives the left leg: hip, knee and ankle.</li>
+</ul>
+<p>Each one is its own neural network. They don't share weights, and they don't send each other messages. This setup is called <strong>Walker2d 2x3</strong> (2 agents, 3 motors each), from the <a href="https://robotics.farama.org/envs/MaMuJoCo/">MaMuJoCo</a> benchmark.</p>
+<h2>One AI vs two</h2>
+<p>In Episode 1, the loop had one policy that saw everything:</p>
+<p><strong>a = π(s)</strong>, where s is all 17 numbers that describe the robot.</p>
+<p>With two agents, each one gets its own loop:</p>
+<p><strong>a₁ = π₁(o₁)</strong> and <strong>a₂ = π₂(o₂)</strong></p>
+<p>The two actions together, <strong>a = (a₁, a₂)</strong>, move the robot. Physics doesn't care that two brains are involved: it gets 6 motor commands either way.</p>
+<h2>Each one sees only part of the robot</h2>
+<p>The new letter is <strong>o</strong>, for <em>observation</em>. An observation is the part of the state one agent can see. Here each agent gets 12 of the 17 numbers:</p>
+<ul>
+<li>its own leg: 3 joint angles and 3 joint speeds;</li>
+<li>the torso: its height, its tilt, and 3 velocities;</li>
+<li>the other leg's <strong>hip angle</strong>, and nothing else from that leg.</li>
+</ul>
+<p>So blue never sees orange's knee or ankle, and it doesn't know how fast orange's leg is moving. The same goes for orange. The video shows this by fading out the parts each agent can't see.</p>
+<p>This is called <strong>partial observability</strong>, and it's the normal case in multi-agent problems. Players on a football team, cars at a crossing and robots in a warehouse all see the world from where they stand.</p>
+<h2>One shared reward</h2>
+<p>Both agents get the same reward, the one from Episode 1:</p>
+<p><strong>r = forward speed + 1 − 0.001 × (sum of the squared motor commands)</strong></p>
+<p>and both are trying to make the same score bigger:</p>
+<p><strong>G = r₁ + r₂ + … + r_T</strong></p>
+<p>When the reward is shared like this, the problem is called <strong>cooperative</strong>. Nobody wins alone: if the robot falls, both agents lose all future reward. (Formally, this is a <em>Dec-POMDP</em>: a decentralized, partially observable Markov decision process. "Decentralized" means each agent acts on its own observation.)</p>
+<h2>Who does the work? Switch one off</h2>
+<p>Nobody told the two agents how to split the job of walking. So we asked our trained pair (the HASAC run from Episode 1, after about 60 minutes of practice) by switching one agent's motors off at step 150 and watching what happens. We did this on 10 different starting positions:</p>
+<ul>
+<li><strong>Orange off (a₂ = 0):</strong> the robot falls every time, about 0.4 s later (steps 194 to 205).</li>
+<li><strong>Blue off (a₁ = 0):</strong> the robot limps on, dragging the dead right leg. It falls on 6 of the 10 tries, between steps 397 and 821. On the other 4 it lasts the full 1,000 steps.</li>
+</ul>
+<p>So the two legs did not learn equal roles. Orange can almost carry the robot alone; blue cannot. That split was never designed: it is just where this training run ended up. A different run could split the work differently.</p>
+<h2>Try it yourself: two policies in PyTorch</h2>
+<p>The script from Episode 1 needs surprisingly few changes. Three things are new:</p>
+<ol>
+<li>the environment gives one observation per agent;</li>
+<li>there are two policies and two optimizers;</li>
+<li>both policies learn from the same shared score.</li>
+</ol>
+<p>You need:</p>
+<pre><code class="language-bash">pip install gymnasium-robotics pettingzoo &quot;gymnasium[mujoco]&quot; torch
+</code></pre>
+<p>The full script is <a href="https://github.com/MARLana-one/marlana-one.github.io/blob/main/tutorials/marl101/02_two_brains.py">02_two_brains.py on GitHub</a>.</p>
+<h3>Step 1: the walker, split in two</h3>
+<pre><code class="language-python">import numpy as np
+import torch
+import torch.nn as nn
+from gymnasium_robotics import mamujoco_v1
+
+env = mamujoco_v1.parallel_env(&quot;Walker2d&quot;, &quot;2x3&quot;, agent_obsk=1)
+agents = env.possible_agents           # [&quot;agent_0&quot;, &quot;agent_1&quot;]: right leg, left leg
+</code></pre>
+<p><code>agent_obsk=1</code> sets how far each agent can see: its own joints, plus the joints one step away (the other hip). Each observation has 12 numbers, and each action has 3.</p>
+<h3>Step 2: one policy per agent</h3>
+<p>The <code>Policy</code> class is the one from Episode 1, with one change: it takes its input and output sizes as arguments, so each agent can get its own. Then we make two of them:</p>
+<pre><code class="language-python">class Policy(nn.Module):
+    def __init__(self, obs_dim, act_dim):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(obs_dim, 64), nn.Tanh(),
+                                 nn.Linear(64, 64), nn.Tanh(),
+                                 nn.Linear(64, act_dim))
+        self.log_std = nn.Parameter(torch.full((act_dim,), -0.5))
+
+    def dist(self, o):
+        return torch.distributions.Normal(self.net(o), self.log_std.exp())
+
+pi  = {ag: Policy(env.observation_space(ag).shape[0], env.action_space(ag).shape[0]) for ag in agents}
+opt = {ag: torch.optim.Adam(pi[ag].parameters(), lr=3e-4) for ag in agents}
+</code></pre>
+<h3>Step 3: one try, two loops</h3>
+<p>Each agent picks its action from its own observation. The environment returns a reward per agent, but in this cooperative task it is the same number for both.</p>
+<pre><code class="language-python">def run_one_try(env, pi, off=None):
+    obs, acts, rewards = {ag: [] for ag in agents}, {ag: [] for ag in agents}, []
+    o, _ = env.reset()
+    while True:
+        a = {}
+        for ag in agents:
+            o_t = torch.as_tensor(o[ag], dtype=torch.float32)
+            with torch.no_grad():
+                a[ag] = pi[ag].dist(o_t).sample()            # a_i = π_i(o_i)
+            if ag == off:
+                a[ag] = torch.zeros_like(a[ag])              # the switch-off test
+            obs[ag].append(o_t), acts[ag].append(a[ag])
+        o, r, terminated, truncated, _ = env.step({ag: a[ag].numpy() for ag in agents})
+        rewards.append(r[agents[0]])                         # the shared team reward
+        if terminated[agents[0]] or truncated[agents[0]]:
+            return obs, acts, rewards
+</code></pre>
+<h3>Step 4: two updates from one score</h3>
+<p>The REINFORCE rule is the same as in Episode 1:</p>
+<p><strong>loss_i = − average over steps of [ log π_i(a_i,t | o_i,t) × A_t ]</strong></p>
+<p>The only difference is the little i. Both agents use the <strong>same advantage A_t</strong>, because they share one reward. Each agent then updates only its own network.</p>
+<pre><code class="language-python">for update in range(1000):
+    O, A, R2G, scores = {ag: [] for ag in agents}, {ag: [] for ag in agents}, [], []
+    while len(R2G) &lt; 4000:
+        o, a, r = run_one_try(env, pi)
+        for ag in agents:
+            O[ag] += o[ag]; A[ag] += a[ag]
+        R2G += rewards_to_go(r); scores.append(sum(r))
+    adv = torch.as_tensor(R2G, dtype=torch.float32)
+    adv = (adv - adv.mean()) / (adv.std() + 1e-8)        # one shared A_t
+
+    for ag in agents:                                     # two separate updates
+        log_prob = pi[ag].dist(torch.stack(O[ag])).log_prob(torch.stack(A[ag])).sum(-1)
+        loss = -(log_prob * adv).mean()
+        opt[ag].zero_grad(); loss.backward(); opt[ag].step()
+</code></pre>
+<p><code>rewards_to_go</code> is the same function as in Episode 1.</p>
+<h3>What happens when you run it</h3>
+<p>We ran the script for 10 minutes on one laptop CPU core, with 3 random seeds, and put the curves next to Episode 1's single policy. The two-agent environment runs a bit slower per step, so the x-axis counts simulated steps instead of minutes.</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/two_brains_curve.png" alt="REINFORCE learning curves on Walker2d: one policy (grey) and two policies, one per leg (blue). Both climb to about 300 and stay there" loading="lazy"><figcaption>REINFORCE learning curves on Walker2d: one policy (grey) and two policies, one per leg (blue). Both climb to about 300 and stay there</figcaption></figure>
+<ul>
+<li><strong>Two brains learn as fast as one.</strong> All three seeds go from G ≈ 3–28 to about 280 within the first half million steps, just like Episode 1.</li>
+<li><strong>And they get stuck in the same place.</strong> After 10 minutes (about 2.6 million steps) the three seeds score 272, 280 and 312. Tries last about 150–200 steps at about 1.8 points per step: the same forward dive as Episode 1.</li>
+</ul>
+<p>Then the script runs the switch-off test, 20 tries each:</p>
+<ul>
+<li><strong>Seed 0:</strong> both on G = 312, blue off G = 323, orange off G = 253.</li>
+<li><strong>Seed 1:</strong> both on G = 280, blue off G = 279, orange off G = 254.</li>
+<li><strong>Seed 2:</strong> both on G = 273, blue off G = 237, orange off G = 283.</li>
+</ul>
+<p>Switching a leg off barely matters here, and sometimes it even helps. That makes sense: <strong>a dive doesn't need two legs.</strong> The robot mostly just tips forward. Who does what only starts to matter once the pair learns to really walk, like the HASAC pair in the video, where switching orange off made the robot fall every time.</p>
+<p><strong>Things to try:</strong></p>
+<ul>
+<li>Change <code>agent_obsk=1</code> to <code>agent_obsk=0</code>, so each agent sees only its own leg and the torso. Does the curve change?</li>
+<li>Train for longer and run the switch-off test again. Does one leg take over?</li>
+<li>Give the two agents <em>different</em> learning rates. What happens when one learns faster than the other?</li>
+</ul>
+<h2>Next: why did the robot learn to fall on its face?</h2>
+<p>In Episode 1 the robot spent a long stretch of its training diving forward. This tutorial's two agents did too. Episode 3 explains why: the reward paid for it.</p>
+<p><strong>Keep going:</strong></p>
+<ul>
+<li><strong>Episode 1, the loop and the reward:</strong> <a href="https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/">How does an AI learn to walk?</a></li>
+<li><strong>The whole series on YouTube:</strong> <a href="https://www.youtube.com/playlist?list=PLfAYxirwjCIM">MARL 101 playlist</a></li>
+<li><strong>Every method we benchmark, explained with diagrams:</strong> <a href="https://marlana-one.github.io/methods/">marlana-one.github.io/methods</a></li>
+<li><strong>The leaderboard behind these runs:</strong> <a href="https://marlana-one.github.io/">marlana-one.github.io</a></li>
+</ul>
+</article>
+</main>
+<footer><div class="wrap">MARLana One, an open leaderboard for multi-agent reinforcement learning. <a href="../../leaderboard.json">Download all results (JSON)</a><br>Follow us: <a href="https://www.youtube.com/@MARLana_1" target="_blank" rel="me noopener">YouTube</a> · <a href="https://x.com/MARLana_one" target="_blank" rel="me noopener">X</a> · <a href="https://medium.com/@Marlana-one" target="_blank" rel="me noopener">Medium</a> · <a href="https://dev.to/marlana-one" target="_blank" rel="me noopener">Dev.to</a> · <a href="https://github.com/marlana-one/marlana-one.github.io" target="_blank" rel="me noopener">GitHub</a></div></footer>
+</body>
+</html>
