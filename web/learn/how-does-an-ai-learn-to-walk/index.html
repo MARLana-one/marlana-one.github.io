@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARL 101 #1: How does an AI learn to walk? (with PyTorch code) | MARLana One</title>
+<meta name="description" content="A robot learns to walk from scratch: the loop, the reward, the score, and a 60-line PyTorch REINFORCE you can run yourself.">
+<link rel="canonical" href="https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MARLana One">
+<meta property="og:title" content="MARL 101 #1: How does an AI learn to walk? (with PyTorch code) | MARLana One">
+<meta property="og:description" content="A robot learns to walk from scratch: the loop, the reward, the score, and a 60-line PyTorch REINFORCE you can run yourself.">
+<meta property="og:url" content="https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/">
+<meta property="og:image" content="https://marlana-one.github.io/assets/social_card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MARLana One: bring balance to the benchmarks">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../../assets/marlana_one_logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="../../tasks/tasks.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "MARL 101 #1: How does an AI learn to walk? (with PyTorch code)", "description": "A robot learns to walk from scratch: the loop, the reward, the score, and a 60-line PyTorch REINFORCE you can run yourself.", "url": "https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/", "author": {"@type": "Organization", "name": "MARLana One"}, "isPartOf": {"@type": "CreativeWorkSeries", "name": "MARL 101"}}</script>
+</head>
+<body>
+<header class="top"><nav class="wrap" aria-label="Site">
+<a class="brand" href="../../">MARLana One</a>
+<a href="../../">Leaderboard</a><a href="../../tasks/">Tasks</a><a href="../../methods/">Methods</a><a href="../../learn/">MARL 101</a><a href="../../#methodology">Methodology</a><a href="../../#arena">Robot Arena</a><a href="https://github.com/marlana-one/marlana-one.github.io">GitHub</a>
+</nav></header>
+<main class="wrap">
+<p class="crumbs"><a href="../../">Home</a> / <a href="../">MARL 101</a> / #1</p>
+<article class="lesson">
+<h1>MARL 101 #1: How does an AI learn to walk? (with PyTorch code)</h1>
+<p><em>MARL 101 is a short series on multi-agent reinforcement learning. Each episode is a 45-second video plus this written version, with the math and the numbers behind it. Episode 1 starts with a single robot and the loop it learns from.</em></p>
+<figure class="video"><iframe src="https://www.youtube.com/embed/ulNvBaxuSfQ" title="MARL 101 video" allowfullscreen loading="lazy"></iframe></figure>
+
+<p>Watch on YouTube: <a href="https://youtube.com/shorts/ulNvBaxuSfQ">youtube.com/shorts/ulNvBaxuSfQ</a></p>
+
+<h2>The robot</h2>
+<p>The robot is <strong>Walker2d</strong>, a standard MuJoCo benchmark: a torso on two legs, with a hip, knee and ankle motor in each leg. Six motors in total. It lives in a 2D plane, so it can fall forward or backward but not sideways.</p>
+<p>Nobody gives it an example of walking. At the start its brain is a randomly initialized neural network, and it falls over in a fifth of a second.</p>
+<h2>The loop</h2>
+<p>Everything the robot learns comes from repeating one loop:</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/loop.jpg" alt="The loop: observe the state s, the policy picks an action a, physics moves the robot, the robot gets a reward r" loading="lazy"><figcaption>The loop: observe the state s, the policy picks an action a, physics moves the robot, the robot gets a reward r</figcaption></figure>
+<ol>
+<li><strong>Observe the state s.</strong> Seventeen numbers: the torso's height and tilt, the six joint angles, and nine velocities.</li>
+<li><strong>The policy π picks an action a = π(s).</strong> The policy is a neural network. It takes the 17 numbers and outputs 6 numbers between −1 and 1, one command per motor.</li>
+<li><strong>Physics moves the robot</strong> by one small step of 0.008 seconds.</li>
+<li><strong>The robot gets a reward r</strong>, and a new state s. Then back to step 1.</li>
+</ol>
+<p>That is 125 loops per second of simulated time. Every bar and number in the diagram above comes from the real simulation at that moment.</p>
+<h2>The reward</h2>
+<p>The reward is written by us, and it is short:</p>
+<p><strong>r = forward speed + 1 − 0.001 × (sum of the squared motor commands)</strong></p>
+<ul>
+<li><strong>forward speed</strong> in meters per second, so moving forward pays and moving backward costs;</li>
+<li><strong>+1</strong> for every step the robot is still standing;</li>
+<li>a tiny <strong>cost for effort</strong>, so it doesn't flail its motors for no reason.</li>
+</ul>
+<p>A try ends when the robot falls (its torso gets too low or tilts too far), or after 1,000 steps, which is 8 seconds.</p>
+<h2>The score</h2>
+<p>The score of one try is the sum of all its rewards:</p>
+<p><strong>G = r₁ + r₂ + r₃ + … + r_T</strong></p>
+<p>where T is the step where the try ended. Falling early hurts twice: there is no more speed reward, and no more +1 for standing.</p>
+<h2>Learning</h2>
+<p>Reinforcement learning means changing the policy π so that G goes up. In one line, the goal is:</p>
+<p><strong>find the π with the biggest expected G</strong></p>
+<p>"Expected" because the start position is slightly random, so the same π scores a bit differently each try.</p>
+<p>How does it change π? The details depend on the method, but the core idea is the same: after a try, the actions that came before high reward are made a bit more likely, and actions that came before low reward a bit less likely. Repeat that a few hundred thousand times.</p>
+<p>(The run in the video used <strong>HASAC</strong>, a soft actor-critic method. It also learns a second network, a <em>critic</em>, that predicts how much reward is still coming. We'll get to critics later in the series. Here is <a href="https://marlana-one.github.io/methods/hasac/">how HASAC works</a>.)</p>
+<h2>What it looked like</h2>
+<p>We saved the network every 20,000 steps of one training run and replayed five of them from the same starting position:</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/checkpoints.jpg" alt="The robot after 0, 3, 17, 38 and 60 minutes of simulated practice" loading="lazy"><figcaption>The robot after 0, 3, 17, 38 and 60 minutes of simulated practice</figcaption></figure>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/score.png" alt="Score G per checkpoint: 6, 169, 534, 2,322 and 3,608" loading="lazy"><figcaption>Score G per checkpoint: 6, 169, 534, 2,322 and 3,608</figcaption></figure>
+<ul>
+<li><strong>0 min:</strong> falls in 0.2 s. Survives 26 steps, G = 6.</li>
+<li><strong>3 min:</strong> stands still, then tips over. 210 steps, G = 169.</li>
+<li><strong>17 min:</strong> dives forward. 278 steps, G = 534.</li>
+<li><strong>38 min:</strong> its first full walk without falling. 1,000 steps, G = 2,322.</li>
+<li><strong>60 min:</strong> walks about 21 m in 8 s. 1,000 steps, G = 3,608.</li>
+</ul>
+<p>"Practice time" is steps × 0.008 s of simulated time. The computer runs much faster than that.</p>
+<p>Two things worth noticing:</p>
+<ul>
+<li><strong>Between 3 and 17 minutes, the robot learned to dive.</strong> Falling forward counts as forward speed, so a dive pays for a moment. It's a shortcut the reward allows, and Episode 3 is about it.</li>
+<li><strong>Standing still is worth up to 1,000 points</strong> (1 per step for 1,000 steps), yet the 17-minute robot scores only 534 by diving. Learning doesn't jump straight to the best answer. It improves whatever it is currently doing.</li>
+</ul>
+<h2>Try it yourself: the loop and a learning rule in PyTorch</h2>
+<p>Here is the whole idea in about 60 lines of PyTorch. It uses the same Walker2d from Gymnasium and the simplest learning rule there is, <strong>REINFORCE</strong>. You need two packages:</p>
+<pre><code class="language-bash">pip install &quot;gymnasium[mujoco]&quot; torch
+</code></pre>
+<p>The full script is <a href="https://github.com/MARLana-one/marlana-one.github.io/blob/main/tutorials/marl101/01_reinforce.py">01_reinforce.py on GitHub</a>. Here it is piece by piece.</p>
+<h3>Step 1: the environment</h3>
+<pre><code class="language-python">import gymnasium as gym
+import numpy as np
+import torch
+import torch.nn as nn
+
+env = gym.make(&quot;Walker2d-v5&quot;)
+obs_dim = env.observation_space.shape[0]   # 17 numbers: the state s
+act_dim = env.action_space.shape[0]        # 6 motor commands: the action a
+</code></pre>
+<h3>Step 2: the policy π</h3>
+<p>The policy is a small neural network. Given s, it outputs the <em>average</em> action, and we add a bit of random noise around it. Without noise the robot would always do the same thing and never discover anything better.</p>
+<pre><code class="language-python">class Policy(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(obs_dim, 64), nn.Tanh(),
+                                 nn.Linear(64, 64), nn.Tanh(),
+                                 nn.Linear(64, act_dim))
+        self.log_std = nn.Parameter(torch.full((act_dim,), -0.5))  # how much noise
+
+    def dist(self, s):
+        return torch.distributions.Normal(self.net(s), self.log_std.exp())
+
+pi = Policy()
+opt = torch.optim.Adam(pi.parameters(), lr=3e-4)
+</code></pre>
+<h3>Step 3: one try, the loop from the video</h3>
+<pre><code class="language-python">def run_one_try(env, pi):
+    states, actions, rewards = [], [], []
+    s, _ = env.reset()
+    while True:
+        s_t = torch.as_tensor(s, dtype=torch.float32)
+        with torch.no_grad():
+            a = pi.dist(s_t).sample()                              # 2. the policy picks a
+        s_next, r, terminated, truncated, _ = env.step(a.numpy()) # 3. physics, 4. reward r
+        states.append(s_t), actions.append(a), rewards.append(r)
+        s = s_next                                                 # 1. observe the new s
+        if terminated or truncated:                                # fell, or 1,000 steps
+            return states, actions, rewards
+</code></pre>
+<p><code>sum(rewards)</code> is the score G of that try.</p>
+<h3>Step 4: learning</h3>
+<p>REINFORCE in one sentence: <strong>make the actions that came before high reward more likely.</strong></p>
+<p>For each step t of a try, we first ask how much reward came <em>after</em> that action. This is the "reward-to-go":</p>
+<p><strong>G_t = r_t + γ·r_{t+1} + γ²·r_{t+2} + …</strong></p>
+<p>The discount γ = 0.99 makes rewards far in the future count a bit less. We compare each G_t with the average over the batch, which gives an advantage A_t: positive means "better than usual", negative means "worse than usual". Then we nudge the network:</p>
+<p><strong>loss = − average over steps of [ log π(a_t | s_t) × A_t ]</strong></p>
+<p>Minimizing this loss raises the probability of actions with A_t &gt; 0 and lowers it for A_t &lt; 0. That's the policy gradient.</p>
+<pre><code class="language-python">def rewards_to_go(rewards, gamma=0.99):
+    out, running = [], 0.0
+    for r in reversed(rewards):
+        running = r + gamma * running
+        out.append(running)
+    return out[::-1]
+
+for update in range(1000):
+    S, A, R2G, scores = [], [], [], []
+    while len(S) &lt; 4000:                                  # about 4,000 steps of experience
+        s, a, r = run_one_try(env, pi)
+        S += s; A += a; R2G += rewards_to_go(r); scores.append(sum(r))
+    S, A = torch.stack(S), torch.stack(A)
+    adv = torch.as_tensor(R2G, dtype=torch.float32)
+    adv = (adv - adv.mean()) / (adv.std() + 1e-8)         # A_t: better than average -&gt; positive
+
+    log_prob = pi.dist(S).log_prob(A).sum(-1)             # log π(a_t | s_t)
+    loss = -(log_prob * adv).mean()
+    opt.zero_grad(); loss.backward(); opt.step()
+
+    if update % 10 == 0:
+        print(f&quot;update {update}  average G = {np.mean(scores):.1f}&quot;)
+</code></pre>
+<h3>What happens when you run it</h3>
+<p>We ran the script for 10 minutes on one laptop CPU core, with 3 different random seeds. That's about 4 million simulated steps per run.</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/reinforce_curve.png" alt="REINFORCE learning curves on Walker2d: from about 10 to about 300 in the first minute, then flat" loading="lazy"><figcaption>REINFORCE learning curves on Walker2d: from about 10 to about 300 in the first minute, then flat</figcaption></figure>
+<ul>
+<li><strong>Within the first minute, G jumps from about 3–18 to about 280.</strong> Falling instantly is no longer the best it can do.</li>
+<li><strong>Then it stays there.</strong> After 10 minutes, all three seeds score between about 280 and 330.</li>
+<li><strong>Tries last about 160 steps and earn about 1.8 points per step.</strong> Standing still earns only 1 per step, so the robot is moving forward and then falling. It found the same dive our HASAC run found at 17 minutes, the shortcut from Episode 3.</li>
+</ul>
+<p>So this tiny script reproduces the first part of the video: from "falls instantly" to "dives forward". Getting past the dive to a real walk takes the ideas the rest of the series covers. A <strong>critic</strong> that predicts future reward (instead of only waiting for G), more careful update steps (PPO), and keeping actions random on purpose (SAC). The HASAC run in the video uses all of these.</p>
+<p><strong>Things to try:</strong>
+- Change <code>lr</code> to <code>1e-3</code> or <code>1e-4</code> and see how the curve changes.
+- Change the starting noise <code>-0.5</code> in <code>log_std</code> to <code>0.0</code> (more noise) or <code>-1.5</code> (less).
+- Remove the line that normalizes <code>adv</code>. What happens?</p>
+<h2>Next: the robot has two brains</h2>
+<p>In the video, one leg is blue and the other is orange. That's not decoration. This robot is controlled by <strong>two separate policies</strong>, one per leg, and neither can see the whole body. That's multi-agent reinforcement learning, and it's Episode 2.</p>
+<hr>
+<ul>
+<li><strong>The whole series on YouTube:</strong> <a href="https://www.youtube.com/playlist?list=PLfAYxirwjCIM">MARL 101 playlist</a></li>
+<li><strong>Every method we benchmark, explained with diagrams:</strong> <a href="https://marlana-one.github.io/methods/">marlana-one.github.io/methods</a></li>
+<li><strong>The leaderboard behind these runs:</strong> <a href="https://marlana-one.github.io/">marlana-one.github.io</a></li>
+</ul>
+</article>
+</main>
+<footer><div class="wrap">MARLana One, an open leaderboard for multi-agent reinforcement learning. <a href="../../leaderboard.json">Download all results (JSON)</a><br>Follow us: <a href="https://www.youtube.com/@MARLana_1" target="_blank" rel="me noopener">YouTube</a> · <a href="https://x.com/MARLana_one" target="_blank" rel="me noopener">X</a> · <a href="https://medium.com/@Marlana-one" target="_blank" rel="me noopener">Medium</a> · <a href="https://dev.to/marlana-one" target="_blank" rel="me noopener">Dev.to</a> · <a href="https://github.com/marlana-one/marlana-one.github.io" target="_blank" rel="me noopener">GitHub</a></div></footer>
+</body>
+</html>

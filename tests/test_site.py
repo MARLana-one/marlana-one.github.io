@@ -82,3 +82,17 @@ def test_method_slug():
     assert method_slug("MB-MASAC-100k") == "mb-masac"
     assert method_slug("HARL-MATD3-500k") == "matd3"
     assert method_slug("Random-MLP-Baseline") is None and method_slug("MAPPOX") is None
+
+
+def test_lessons_render_images_code_and_video():
+    from pathlib import Path
+
+    from marl_arena.learn import LESSONS, lesson_html
+
+    root = Path(__file__).resolve().parents[1] / "tutorials" / "marl101"
+    for slug, (_, src, _, _, video) in LESSONS.items():
+        page = lesson_html(root / src, video)
+        assert "{%" not in page, slug                       # no dev.to liquid tags left
+        assert f"youtube.com/embed/{video}" in page
+        assert page.count("<figure><img") >= 1 and "<pre><code" in page
+        assert "<table" not in page                          # Medium import drops tables

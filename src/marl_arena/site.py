@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from .learn import LESSONS, PLAYLIST, lesson_html
 from .method_figures import FIGURES
 from .methods import CAST, METHODS, method_slug
 
@@ -140,6 +141,12 @@ th{font-weight:500;color:var(--soft)}tr:last-child td{border-bottom:0}
 .num{text-align:right;font-variant-numeric:tabular-nums}.ci{color:var(--soft);font-size:12.5px}
 video{display:block;width:100%;max-width:640px;border:1px solid var(--rule);background:#080b09}
 figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.soft{color:var(--soft)}
+.lesson pre{background:#f6f7f9;border:1px solid var(--rule);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+.lesson code{font-family:"Roboto Mono",ui-monospace,Menlo,monospace;font-size:.92em}
+.lesson figure{margin:22px 0}.lesson figure img{display:block;max-width:min(100%,720px);height:auto;border:1px solid var(--rule)}
+.lesson figcaption{color:var(--soft);font-size:14px;margin-top:6px}
+.lesson .video iframe{display:block;width:100%;max-width:360px;aspect-ratio:9/16;border:0}
 .fig{border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);padding:16px 0;margin:22px 0}
 .fig svg{display:block;width:100%;min-width:760px;height:auto}.fig .pan{overflow-x:auto}
 .swipe{display:none}@media(max-width:820px){.swipe{display:block;font-size:12.5px;color:var(--soft);margin:0 0 8px}}
@@ -285,7 +292,7 @@ def _page(root: str, title: str, description: str, url: str, ld: list[Any], body
 <body>
 <header class="top"><nav class="wrap" aria-label="Site">
 <a class="brand" href="{root}">MARLana One</a>
-<a href="{root}">Leaderboard</a><a href="{root}tasks/">Tasks</a><a href="{root}methods/">Methods</a><a href="{root}#methodology">Methodology</a><a href="{root}#arena">Robot Arena</a><a href="{_esc(REPO_URL)}">GitHub</a>
+<a href="{root}">Leaderboard</a><a href="{root}tasks/">Tasks</a><a href="{root}methods/">Methods</a><a href="{root}learn/">MARL 101</a><a href="{root}#methodology">Methodology</a><a href="{root}#arena">Robot Arena</a><a href="{_esc(REPO_URL)}">GitHub</a>
 </nav></header>
 <main class="wrap">
 {body}
@@ -403,6 +410,32 @@ def _method_page(slug: str, payload: dict[str, Any], live: list[str]) -> str:
     }
     ld = [article, _crumbs(("Home", SITE_URL), ("Methods", SITE_URL + "methods/"), (name, url))]
     return _page("../../", f"What is {name}? Tutorial with diagram and results | MARLana One", plain, url, ld, body)
+
+
+def _lesson_page(slug: str, tutorials: Path) -> str:
+    num, src, title, desc, video = LESSONS[slug]
+    url = f"{SITE_URL}learn/{slug}/"
+    ld = {"@context": "https://schema.org", "@type": "TechArticle", "headline": title, "description": desc, "url": url,
+          "author": {"@type": "Organization", "name": "MARLana One"}, "isPartOf": {"@type": "CreativeWorkSeries", "name": "MARL 101"}}
+    body = f"""<p class="crumbs"><a href="../../">Home</a> / <a href="../">MARL 101</a> / #{num}</p>
+<article class="lesson">
+<h1>{_esc(title)}</h1>
+{lesson_html(tutorials / src, video)}
+</article>"""
+    return _page("../../", f"{title} | MARLana One", desc, url, [ld], body)
+
+
+def _lessons_index() -> str:
+    lis = "\n".join(f'<li><a href="{s}/">{_esc(t)}</a><br><span class="soft">{_esc(d)}</span></li>' for s, (_, _, t, d, _) in LESSONS.items())
+    desc = "MARL 101: a short course on multi-agent reinforcement learning. Each lesson is a 45-second video, the math behind it, and PyTorch code you can run."
+    body = f"""<p class="crumbs"><a href="../">Home</a> / MARL 101</p>
+<h1>MARL 101</h1>
+<p class="lead">A short course on multi-agent reinforcement learning. Each lesson is a 45-second video, the math behind it, and PyTorch code you can run.</p>
+<ol>
+{lis}
+</ol>
+<p>All videos: <a href="{PLAYLIST}">the MARL 101 playlist on YouTube</a>.</p>"""
+    return _page("../", "MARL 101: learn multi-agent reinforcement learning | MARLana One", desc, SITE_URL + "learn/", [], body)
 
 
 def _methods_index() -> str:
@@ -550,9 +583,20 @@ def build_site(payload: dict[str, Any], web_dir: Path, readme: Path | None = Non
         (guides / slug).mkdir(exist_ok=True)
         (guides / slug / "index.html").write_text(_method_page(slug, payload, live), encoding="utf-8")
 
+    tutorials = web_dir.parent / "tutorials" / "marl101"
+    learn = web_dir / "learn"
+    if tutorials.is_dir():
+        learn.mkdir(exist_ok=True)
+        (learn / "index.html").write_text(_lessons_index(), encoding="utf-8")
+        for slug in LESSONS:
+            (learn / slug).mkdir(exist_ok=True)
+            (learn / slug / "index.html").write_text(_lesson_page(slug, tutorials), encoding="utf-8")
+
     newest = max(_updated(lb[t]) for t in live)
     urls = [(SITE_URL, newest), (SITE_URL + "tasks/", newest)] + [(f"{SITE_URL}tasks/{t}/", _updated(lb[t])) for t in live]
     urls += [(f"{SITE_URL}methods/{x}", newest) for x in ["", *(f"{s}/" for s in METHODS)]]
+    if tutorials.is_dir():
+        urls += [(f"{SITE_URL}learn/{x}", newest) for x in ["", *(f"{s}/" for s in LESSONS)]]
     (web_dir / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls)
