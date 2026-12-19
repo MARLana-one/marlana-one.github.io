@@ -530,6 +530,7 @@ class VMASTaskEnv:
             continuous_actions=True,
             max_steps=spec.max_episode_steps,
             seed=0,
+            **spec.metadata.get("scenario_kwargs", {}),
         )
         self._step_count = 0
         self._cum_return = 0.0
@@ -618,7 +619,11 @@ def register_vmas_task(
     obs_dims: dict[str, int],
     action_dims: dict[str, int],
     max_episode_steps: int = 100,
+    scenario_kwargs: dict[str, Any] | None = None,
 ) -> TaskSpec:
+    metadata: dict[str, Any] = {"scenario": scenario}
+    if scenario_kwargs:
+        metadata["scenario_kwargs"] = dict(scenario_kwargs)
     return register_task(
         TaskSpec(
             task_id=task_id,
@@ -632,7 +637,7 @@ def register_vmas_task(
             factory=_vmas_factory,
             version_fn=get_vmas_spec_version,
             supports_render=True,
-            metadata={"scenario": scenario},
+            metadata=metadata,
         ),
         overwrite=True,
     )

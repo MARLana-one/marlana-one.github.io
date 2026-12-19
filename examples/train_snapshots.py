@@ -37,6 +37,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--eval-episodes", type=int, default=2)
+    ap.add_argument("--config", type=Path, default=None, help="HARL .yaml or tuned .json (default: harl_configs/<algo>.yaml)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -48,7 +49,8 @@ def main() -> None:
     snap_dir.mkdir(parents=True, exist_ok=True)
     index: list[dict] = []
 
-    cfg = yaml.safe_load((Path(__file__).parent / "harl_configs" / f"{args.algo}.yaml").read_text())
+    cfg_path = args.config or (Path(__file__).parent / "harl_configs" / f"{args.algo}.yaml")
+    cfg = json.loads(cfg_path.read_text()) if cfg_path.suffix == ".json" else yaml.safe_load(cfg_path.read_text())
     a = cfg["algo_args"] if "algo_args" in cfg else cfg
     a["seed"]["seed_specify"] = True
     a["seed"]["seed"] = args.seed
