@@ -4,7 +4,7 @@ Each policy sees only its own observation o_i (12 of the 17 numbers) and both ge
 Compare with 01_reinforce.py: the only changes are marked "NEW".
 
     pip install gymnasium-robotics pettingzoo "gymnasium[mujoco]" torch
-    python 02_two_brains.py            # optional: seed, minutes (default 0, 10)
+    python 02_two_brains.py            # optional: seed, minutes (default 0, 150)
 """
 import sys
 import time
@@ -15,7 +15,7 @@ import torch.nn as nn
 from gymnasium_robotics import mamujoco_v1
 
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-minutes = float(sys.argv[2]) if len(sys.argv) > 2 else 10
+minutes = float(sys.argv[2]) if len(sys.argv) > 2 else 150
 torch.manual_seed(seed)
 torch.set_num_threads(1)
 
