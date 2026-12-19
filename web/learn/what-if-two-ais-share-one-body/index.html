@@ -149,21 +149,25 @@ opt = {ag: torch.optim.Adam(pi[ag].parameters(), lr=3e-4) for ag in agents}
 </code></pre>
 <p><code>rewards_to_go</code> is the same function as in Episode 1.</p>
 <h3>What happens when you run it</h3>
-<p>We ran the script on one laptop CPU core with 3 random seeds, for 2.5 hours each (about 40 million simulated steps), and put the curves next to Episode 1's single policy, which ran for 10 minutes. The two-agent environment runs a bit slower per step, so the x-axis counts simulated steps instead of minutes.</p>
-<figure><img src="https://marlana-one.github.io/assets/blog/marl101/two_brains_curve.png" alt="REINFORCE learning curves on Walker2d: one policy (grey, 10 minutes) and two policies, one per leg (blue, 2.5 hours). All stall near 300 at first; with more training the two-brain runs climb past 1,000 and swing between about 1,000 and 2,500" loading="lazy"><figcaption>REINFORCE learning curves on Walker2d: one policy (grey, 10 minutes) and two policies, one per leg (blue, 2.5 hours). All stall near 300 at first; with more training the two-brain runs climb past 1,000 and swing between about 1,000 and 2,500</figcaption></figure>
+<p>We gave both versions the same amount of practice: 40 million simulated steps each, with 3 random seeds and one laptop CPU core per run. That took about 75 minutes for Episode 1's single policy and about 2 hours for the two policies, because the two-agent environment is slower per step. So the x-axis counts simulated steps, not minutes.</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/one_vs_two_curve.png" alt="REINFORCE on Walker2d, 40 million steps each: one policy that sees all 17 numbers (grey) and two policies, one per leg (blue), 3 seeds each. All runs stall near 300 at first. Two of the single-policy seeds climb to about 3,000 while the third stays near 600; all three two-policy seeds climb to about 1,200 to 2,000" loading="lazy"><figcaption>REINFORCE on Walker2d, 40 million steps each: one policy that sees all 17 numbers (grey) and two policies, one per leg (blue), 3 seeds each. All runs stall near 300 at first. Two of the single-policy seeds climb to about 3,000 while the third stays near 600; all three two-policy seeds climb to about 1,200 to 2,000</figcaption></figure>
 <ul>
-<li><strong>Two brains learn as fast as one.</strong> All three seeds go from G ≈ 3–28 to about 280 within the first half million steps, just like Episode 1.</li>
-<li><strong>Then they get stuck in the same place.</strong> For the next 7 to 13 million steps every seed sits near 280–400. Tries last about 150–200 steps at about 1.8 points per step: the same forward dive as Episode 1. Stop after 10 minutes (about 2.6 million steps) and this is all you see.</li>
-<li><strong>Keep training and they break out.</strong> Between 14 and 20 million steps all three seeds pass G = 1,000. At their best they score 2,552, 2,551 and 3,130, and tries last almost the full 1,000 steps. The robot is walking now, not diving.</li>
-<li><strong>But REINFORCE wobbles.</strong> The curves swing by hundreds of points from one update to the next, and a good policy can get worse again: seed 0 reached 2,552 and finished at 940. Plain REINFORCE has nothing that stops one unlucky update from undoing hours of progress. Later in the series we meet PPO, which adds that brake.</li>
+<li><strong>Both start the same way.</strong> Every run climbs from G ≈ 3–28 to about 280 in the first half million steps, then gets stuck there. Tries last about 150–200 steps at about 1.8 points per step: the same forward dive as Episode 1. Stop after 10 minutes (about 2.6 million steps) and this is all you see.</li>
+<li><strong>Keep training and most of them break out.</strong> Between about 14 and 20 million steps, five of the six runs leave the plateau and start to walk.</li>
+<li><strong>One brain reaches higher, when it works.</strong> Two of its three seeds climb to about 3,000. The third stays stuck near 600 for all 40 million steps.</li>
+<li><strong>Two brains are steadier.</strong> All three seeds break out between 14 and 20 million steps and settle around 1,200 to 2,000.</li>
+<li><strong>Both wobble.</strong> The curves swing by hundreds of points from one update to the next, and a good policy can get worse again: two-brain seed 0 reached 2,552 and finished at 988. Plain REINFORCE has nothing that stops one unlucky update from undoing a lot of progress. Later in the series we meet PPO, which adds that brake.</li>
 </ul>
-<p>Then the script runs the switch-off test, 20 tries each, on the final policies:</p>
+<p>Here's the best run from each side after 40 million steps, from the same starting position, with the exploration noise turned off:</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/one_vs_two_walk.gif" alt="Side by side after 40 million steps each: the single policy (grey robot) and the two policies (blue and orange legs) both walk all 1,000 steps. The single policy scores 3,887 and the pair 3,249" loading="lazy"><figcaption>Side by side after 40 million steps each: the single policy (grey robot) and the two policies (blue and orange legs) both walk all 1,000 steps. The single policy scores 3,887 and the pair 3,249</figcaption></figure>
+<p>Both walk all 1,000 steps. The single policy scores 3,887 and the pair 3,249. Seeing everything helps: each leg's brain has to guess what the other leg is about to do, and the best walker comes from the brain that sees all 17 numbers. But splitting the robot in two didn't stop it from learning to walk, and in our runs all three pairs got there.</p>
+<p>Then the script runs the switch-off test on the final pair, 20 tries each:</p>
 <ul>
-<li><strong>Seed 0:</strong> both on G = 771, blue off G = 132, orange off G = 301.</li>
-<li><strong>Seed 1:</strong> both on G = 1,241, blue off G = 572, orange off G = 277.</li>
-<li><strong>Seed 2:</strong> both on G = 1,985, blue off G = 34, orange off G = 212.</li>
+<li><strong>Seed 0:</strong> both on G = 911, blue off G = 158, orange off G = 359.</li>
+<li><strong>Seed 1:</strong> both on G = 2,317, blue off G = 1,027, orange off G = 279.</li>
+<li><strong>Seed 2:</strong> both on G = 2,189, blue off G = 35, orange off G = 87.</li>
 </ul>
-<p>Now <strong>the legs matter.</strong> Switching off either leg cuts the score by more than half in every seed. In seed 2, losing blue drops it from 1,985 to 34: the robot falls almost at once. After only 10 minutes of training, switching a leg off barely changed the score. A dive doesn't need two legs; walking does. Which leg ends up more important depends on the seed. Here it's mostly blue, while in the HASAC pair from the video it was orange.</p>
+<p>Now <strong>the legs matter.</strong> Switching off either leg cuts the score by more than half in every seed. In seed 2, losing either leg drops it below 100: the robot falls almost at once. After only 10 minutes of training, switching a leg off barely changed the score. A dive doesn't need two legs; walking does. Which leg ends up more important depends on the seed: blue in seeds 0 and 2, orange in seed 1, as in the HASAC pair from the video.</p>
 <p><strong>Things to try:</strong></p>
 <ul>
 <li>Change <code>agent_obsk=1</code> to <code>agent_obsk=0</code>, so each agent sees only its own leg and the torso. Does the curve change?</li>

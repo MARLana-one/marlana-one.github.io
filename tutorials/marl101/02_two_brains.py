@@ -4,7 +4,7 @@ Each policy sees only its own observation o_i (12 of the 17 numbers) and both ge
 Compare with 01_reinforce.py: the only changes are marked "NEW".
 
     pip install gymnasium-robotics pettingzoo "gymnasium[mujoco]" torch
-    python 02_two_brains.py            # optional: seed, minutes (default 0, 150)
+    python 02_two_brains.py            # optional: seed, minutes (default 0, 120: about 40 million steps)
 """
 import sys
 import time
@@ -15,7 +15,7 @@ import torch.nn as nn
 from gymnasium_robotics import mamujoco_v1
 
 seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-minutes = float(sys.argv[2]) if len(sys.argv) > 2 else 150
+minutes = float(sys.argv[2]) if len(sys.argv) > 2 else 120
 torch.manual_seed(seed)
 torch.set_num_threads(1)
 
@@ -104,3 +104,5 @@ for off in [None, "agent_0", "agent_1"]:
     label = {None: "both on", "agent_0": "right leg (blue) off", "agent_1": "left leg (orange) off"}[off]
     print(f"{label:22s} average G = {np.mean([sum(t) for t in tries]):7.1f}  "
           f"steps per try = {np.mean([len(t) for t in tries]):6.1f}")
+
+torch.save({ag: pi[ag].state_dict() for ag in agents}, f"two_brains_seed{seed}.pt")   # keep the trained pair
