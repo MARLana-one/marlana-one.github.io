@@ -26,6 +26,12 @@ LESSONS: dict[str, tuple[int, str, str, str, str]] = {
         "Partial observations, the switch-off test, and two REINFORCE policies in PyTorch.",
         "9Y13QXy8yqc",
     ),
+    "ctce-dtde-ctde-who-sees-what": (
+        3, "03.md", "MARL 101 #3: CTCE vs DTDE vs CTDE, who sees what? (with PyTorch code)",
+        "Actor and critic, and the three ways to wire a team: one brain, every agent alone, or a shared critic "
+        "during training only. Our leaderboard numbers and one PyTorch script with all three.",
+        "aRDm9qJrIFk",
+    ),
 }
 
 

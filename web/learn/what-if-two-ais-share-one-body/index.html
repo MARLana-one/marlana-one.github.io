@@ -174,8 +174,8 @@ opt = {ag: torch.optim.Adam(pi[ag].parameters(), lr=3e-4) for ag in agents}
 <li>Run more seeds. Does every seed leave the plateau, and does it always end up leaning on the same leg?</li>
 <li>Give the two agents <em>different</em> learning rates. What happens when one learns faster than the other?</li>
 </ul>
-<h2>Next: why did the robot learn to fall on its face?</h2>
-<p>In Episode 1 the robot spent a long stretch of its training diving forward. This tutorial's two agents did too. Episode 3 explains why: the reward paid for it.</p>
+<h2>Next: who gets to see what?</h2>
+<p>Each leg here learned from its own view only. Episode 3 adds a coach (a critic) and asks what it should see: one leg, or the whole robot. On some tasks that one choice makes a team run 3x farther. <a href="https://marlana-one.github.io/learn/ctce-dtde-ctde-who-sees-what/">CTCE vs DTDE vs CTDE, who sees what?</a></p>
 <p><strong>Keep going:</strong></p>
 <ul>
 <li><strong>Episode 1, the loop and the reward:</strong> <a href="https://marlana-one.github.io/learn/how-does-an-ai-learn-to-walk/">How does an AI learn to walk?</a></li>
