@@ -239,6 +239,7 @@ def _dataset(name: str, description: str, url: str, updated: str) -> dict[str, A
         "url": url,
         "dateModified": updated,
         "isAccessibleForFree": True,
+        "license": "https://opensource.org/licenses/MIT",
         "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"],
         "creator": {"@type": "Organization", "name": "MARLana One", "url": SITE_URL},
         "distribution": [
@@ -404,6 +405,7 @@ def _method_page(slug: str, payload: dict[str, Any], live: list[str]) -> str:
         "description": plain,
         "url": url,
         "isAccessibleForFree": True,
+        "license": "https://opensource.org/licenses/MIT",
         "author": {"@type": "Organization", "name": "MARLana One", "url": SITE_URL},
         "about": {"@type": "Thing", "name": m["full"]},
         "citation": {"@type": "ScholarlyArticle", "headline": title, "url": link, "datePublished": year},
