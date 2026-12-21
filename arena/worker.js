@@ -7,6 +7,8 @@
 // The run pool comes from the public leaderboard.json on GitHub Pages, so nothing here needs
 // updating when new runs are added. Votes are tied to a server-signed matchup (no picking your
 // favourite pair), single-use, need >= MIN_VIEW_MS of viewing, and are rate-limited per hashed IP.
+// Each vote may carry `voter`: a random id the browser makes once and keeps in localStorage. It holds no
+// personal data; it only lets /leaderboard report how many different people voted.
 
 const START_ELO = 1000;
 const K = 24;
@@ -34,6 +36,8 @@ export class ArenaStore extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(SCHEMA);
+    const cols = this.sql.exec("PRAGMA table_info(votes)").toArray().map((c) => c.name);
+    if (!cols.includes("voter")) this.sql.exec("ALTER TABLE votes ADD COLUMN voter TEXT NOT NULL DEFAULT ''");
   }
 
   addVote(v, maxPerHour) {
@@ -43,8 +47,8 @@ export class ArenaStore extends DurableObject {
     const dup = this.sql.exec("SELECT 1 FROM votes WHERE nonce = ?", v.nonce).toArray().length;
     if (dup) return { error: "already voted on this matchup", status: 409 };
     this.sql.exec(
-      "INSERT INTO votes (nonce, task, a, b, result, ip_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-      v.nonce, v.task, v.a, v.b, v.result, v.ip, Date.now(),
+      "INSERT INTO votes (nonce, task, a, b, result, ip_hash, created_at, voter) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      v.nonce, v.task, v.a, v.b, v.result, v.ip, Date.now(), v.voter || "",
     );
     return { ok: true, total: this.sql.exec("SELECT COUNT(*) AS n FROM votes").one().n };
   }
@@ -59,6 +63,29 @@ export class ArenaStore extends DurableObject {
   recentIps() {
     return this.sql
       .exec("SELECT ip_hash, COUNT(*) AS n, MAX(created_at) AS last FROM votes GROUP BY ip_hash ORDER BY n DESC LIMIT 50")
+      .toArray();
+  }
+
+  // how many different people voted: browser ids where we have them, else hashed IP per day (older votes)
+  voterStats() {
+    return this.sql
+      .exec(
+        `SELECT COUNT(DISTINCT CASE WHEN voter != '' THEN voter ELSE 'ip:' || ip_hash END) AS unique_voters,
+                COUNT(DISTINCT CASE WHEN voter != '' THEN voter END) AS browsers,
+                SUM(CASE WHEN voter = '' THEN 1 ELSE 0 END) AS untracked_votes,
+                MAX(created_at) AS last_vote_at
+           FROM votes`,
+      )
+      .one();
+  }
+
+  voterList() {
+    return this.sql
+      .exec(
+        `SELECT CASE WHEN voter != '' THEN substr(voter, 1, 8) ELSE 'ip-day:' || substr(ip_hash, 1, 6) END AS who,
+                COUNT(*) AS n, MIN(created_at) AS first, MAX(created_at) AS last
+           FROM votes GROUP BY who ORDER BY last DESC`,
+      )
       .toArray();
   }
 
@@ -217,7 +244,8 @@ async function handleVote(env, request) {
   if (age > TOKEN_TTL_MS) return json({ error: "matchup expired, load a new one" }, 410);
 
   const ip = await ipHash(env, request);
-  const res = await store(env).addVote({ nonce: m.n, task: m.task, a: m.a, b: m.b, result, ip }, MAX_VOTES_PER_HOUR);
+  const voter = typeof body.voter === "string" && /^[\w-]{8,64}$/.test(body.voter) ? body.voter : "";
+  const res = await store(env).addVote({ nonce: m.n, task: m.task, a: m.a, b: m.b, result, ip, voter }, MAX_VOTES_PER_HOUR);
   if (res.error) return json({ error: res.error }, res.status);
   const nonce = m.n;
 
@@ -230,6 +258,7 @@ async function handleVote(env, request) {
 async function handleLeaderboard(env) {
   const pool = await loadPool(env);
   const results = await store(env).listVotes();
+  const stats = await store(env).voterStats();
   const ratings = {};
   const get = (task, id) => {
     const key = `${task}|${id}`;
@@ -269,7 +298,14 @@ async function handleLeaderboard(env) {
     });
   }
   for (const t of Object.keys(tasks)) tasks[t].sort((x, y) => y.elo - x.elo);
-  return json({ total_votes: (results || []).length, tasks }, 200, { "Cache-Control": "public, max-age=30" });
+  return json(
+    {
+      total_votes: (results || []).length,
+      unique_voters: stats.unique_voters,
+      last_vote_at: stats.last_vote_at ? new Date(stats.last_vote_at).toISOString() : null,
+      tasks,
+    },
+    200, { "Cache-Control": "public, max-age=30" });
 }
 
 export default {
@@ -283,6 +319,7 @@ export default {
       if (url.pathname.startsWith("/admin/")) {
         if (request.headers.get("X-Admin-Key") !== env.SIGNING_KEY) return json({ error: "forbidden" }, 403);
         if (url.pathname === "/admin/voters") return json(await store(env).recentIps());
+        if (url.pathname === "/admin/voter-list") return json(await store(env).voterList());
         if (url.pathname === "/admin/purge" && request.method === "POST") {
           return json({ deleted: await store(env).purge(await request.json()) });
         }

@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MARLana One", "url": "https://marlana-one.github.io/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/", "logo": "https://marlana-one.github.io/assets/marlana_one_logo.png", "sameAs": ["https://www.youtube.com/@MARLana_1", "https://x.com/MARLana_one", "https://medium.com/@Marlana-one", "https://dev.to/marlana-one", "https://github.com/marlana-one/marlana-one.github.io"]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "MARLana One multi-agent RL leaderboard", "description": "Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run.", "url": "https://marlana-one.github.io/", "dateModified": "2026-12-13", "isAccessibleForFree": true, "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"], "creator": {"@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://marlana-one.github.io/leaderboard.json"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Dataset", "name": "MARLana One multi-agent RL leaderboard", "description": "Free, open leaderboard for multi-agent reinforcement learning. Compare MAPPO, HAPPO, HASAC, IPPO, MATD3, FACMAC and QMIX on the same tasks, seeds and ONNX evaluation, with video of every run.", "url": "https://marlana-one.github.io/", "dateModified": "2026-12-13", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "keywords": ["multi-agent reinforcement learning", "MARL", "benchmark", "leaderboard"], "creator": {"@type": "Organization", "name": "MARLana One", "url": "https://marlana-one.github.io/"}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://marlana-one.github.io/leaderboard.json"}]}</script>
 <!-- SEO_END -->
 <link rel="icon" type="image/png" href="./assets/marlana_one_logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3153,6 +3153,17 @@
 
   // ---------- Robot Arena: blind A/B votes -> human-preference Elo (Cloudflare Worker + D1) ----------
   const ARENA_API = 'https://marlana-arena.marlana-one.workers.dev';
+  // A random id made once per browser (no personal data) so the Arena can count different voters.
+  function arenaVoterId() {
+    try {
+      let v = localStorage.getItem('marlana_voter');
+      if (!v) {
+        v = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
+        localStorage.setItem('marlana_voter', v);
+      }
+      return v;
+    } catch (e) { return ''; }
+  }
   // A link like ?task=halfcheetah-2x3#arena (from a Short or post) opens on that task's robots first.
   let arenaFirstTask = new URLSearchParams(window.location.search).get('task');
   const ARENA_GOALS = {
@@ -3261,7 +3272,7 @@
       if (wait > 0) { arenaEl('arenaStatus').textContent = 'Locking in your pick…'; await arenaSleep(wait); }
       const r = await fetch(`${ARENA_API}/vote`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: arena.match.token, result }),
+        body: JSON.stringify({ token: arena.match.token, result, voter: arenaVoterId() }),
       });
       const data = await r.json();
       if (!r.ok) {
