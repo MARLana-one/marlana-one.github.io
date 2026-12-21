@@ -266,6 +266,8 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=None, help="Optional HARL .yaml or tuned_configs .json path")
     parser.add_argument("--tuning-mode", choices=["fixed_suite", "per_env"], default="fixed_suite")
     parser.add_argument("--name", type=str, default=None)
+    parser.add_argument("--snapshots", action="store_true",
+                        help="Also export ONNX policies at every evaluation to <out>/snapshots/step_<N>/ (off-policy)")
     args = parser.parse_args()
 
     _register_harl_hooks()
@@ -283,10 +285,25 @@ def main() -> None:
     harl_logs = args.out / "harl_logs"
 
     is_off_policy = args.algo in ("hasac", "hatd3", "haddpg", "matd3")
+    snap_state = {"copy": 0}
+    if args.snapshots and is_off_policy:                       # keep the learning history for videos
+        import harl.runners.off_policy_base_runner as off_base
+        _orig_eval = off_base.OffPolicyBaseRunner.eval
+
+        def _eval_and_snapshot(self, step):
+            out = _orig_eval(self, step)
+            snap = {name: _wrap_harl_actor_for_onnx(self.actor[i], spec.action_low, spec.action_high)
+                    for i, name in enumerate(spec.agents)}
+            export_per_agent_onnx(snap, task_id=args.task, out_dir=args.out / "snapshots" / f"step_{int(step):08d}",
+                                  copy_idx=snap_state["copy"])
+            return out
+
+        off_base.OffPolicyBaseRunner.eval = _eval_and_snapshot
     all_curves: list[list[tuple[int, float]]] = []
     final_algo_cfg: dict[str, Any] = {}
 
     for copy_idx, seed in enumerate(seeds):
+        snap_state["copy"] = copy_idx
         cfg_text = cfg_path.read_text(encoding="utf-8")
         raw_cfg = json.loads(cfg_text) if cfg_path.suffix == ".json" else yaml.safe_load(cfg_text)
         algo_args = raw_cfg["algo_args"] if isinstance(raw_cfg, dict) and "algo_args" in raw_cfg else raw_cfg
