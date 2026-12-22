@@ -138,12 +138,12 @@ else:                 # ctde: actor on o_i, one shared critic on s
 <p><strong>CTDE wins:</strong></p>
 <ul>
 <li><strong>HalfCheetah 2x3, soft actor-critic:</strong> ISAC 1,377 vs MASAC 4,513. CTDE by 3x; the intervals don't overlap.</li>
-<li><strong>HalfCheetah 2x3, PPO:</strong> IPPO 1,462 vs MAPPO 2,095. The intervals don't overlap.</li>
+<li><strong>HalfCheetah 2x3, PPO:</strong> IPPO 1,462 vs MAPPO 2,095. The intervals don't overlap. <em>(A rerun didn't hold up: see <a href="#update">the update</a>.)</em></li>
 <li><strong>Foraging, where 2 agents must lift each apple <em>together</em>:</strong> IPPO 0.10 vs MAPPO 0.48. The intervals barely overlap.</li>
 </ul>
 <p><strong>DTDE wins:</strong></p>
 <ul>
-<li><strong>Ant 4x2, four agents with two joints each:</strong> IPPO 1,251 vs MAPPO 999. The intervals don't overlap.</li>
+<li><strong>Ant 4x2, four agents with two joints each:</strong> IPPO 1,251 vs MAPPO 999. The intervals don't overlap. <em>(Mostly tuning: see <a href="#update">the update</a>.)</em></li>
 </ul>
 <p><strong>Tie, or can't tell:</strong></p>
 <ul>
@@ -159,6 +159,24 @@ else:                 # ctde: actor on o_i, one shared critic on s
 <li>Give the CTDE critic only o₁ and o₂ stuck together instead of s. Is that enough?</li>
 <li>Train longer with <code>--resume</code>: the script saves a checkpoint every 5 minutes. Does a winner appear at 50 million steps?</li>
 </ul>
+<h2 id="update">Update (Dec 22): we re-ran two of these</h2>
+<p>Readers on r/reinforcementlearning asked two good questions, so we ran both. PPO, 500k steps, 3 seeds per run, the same defaults as above unless noted. Scores are a quick check (4 episodes per seed), not the leaderboard's full evaluation.</p>
+<figure><img src="https://marlana-one.github.io/assets/blog/marl101/ctde_followup.png" alt="Two charts. Left, HalfCheetah 2x3 learning curves over 500k steps: IPPO ends at 2,144, MAPPO from scratch at 1,333 with a wide spread, and IPPO switched to a grown centralized critic at 100k or 250k steps ends at 2,300 and 2,269. Right, Ant 4x2 final scores for three critic learning rates: at 1e-4 IPPO 1,049 and MAPPO 913, at 3e-4 IPPO 1,054 and MAPPO 1,191, at 1e-3 IPPO 1,326 and MAPPO 1,384" loading="lazy"><figcaption>Left: start with independent critics, then switch to a centralized one. Right: the same Ant task with three critic learning rates. Dots are single seeds</figcaption></figure>
+<p><strong>Train independently first, then switch to a centralized critic?</strong> The centralized critic has a different input size, so we grow it instead of starting over: V(s) = the average of the agents' own critics + R(s), where the new part R starts at zero. At the switch it predicts exactly what the old critics did, then learns from the full state.</p>
+<ul>
+<li>IPPO: 2,144 (seeds 2,023 / 2,228 / 2,180)</li>
+<li>MAPPO from scratch: 1,333 (1,703 / 1,769 / 528)</li>
+<li>IPPO, switch to the grown critic at 100k: 2,300 (2,612 / 2,379 / 1,908)</li>
+<li>IPPO, switch at 250k: 2,269 (2,411 / 2,534 / 1,861)</li>
+</ul>
+<p>No dip at the switch, and both switch runs end on top. With 3 seeds, switch vs IPPO is within noise. The clearer lesson is on MAPPO: one seed got stuck at 528 this time, so the MAPPO &gt; IPPO result above is less stable than its intervals suggested.</p>
+<p><strong>Is the Ant result just tuning?</strong> We kept everything else fixed and changed only the critic's learning rate:</p>
+<ul>
+<li>Critic lr 1e-4: IPPO 1,049, MAPPO 913</li>
+<li>Critic lr 3e-4 (our default): IPPO 1,054, MAPPO 1,191</li>
+<li>Critic lr 1e-3: IPPO 1,326, MAPPO 1,384</li>
+</ul>
+<p>Give each method its best critic learning rate and they tie. So "DTDE wins on Ant" was mostly a tuning effect. A <em>higher</em> learning rate helped both. Both options are in our trainer: <code>examples/train_ppo.py --critic-lr</code> and <code>--switch-at</code>.</p>
 <h2>Next</h2>
 <p>CTDE is the idea behind most of the methods on our leaderboard. Next episodes look at what goes wrong when agents learn at the same time, and the tricks the CTDE methods use to fix it.</p>
 <p><strong>Keep going:</strong></p>

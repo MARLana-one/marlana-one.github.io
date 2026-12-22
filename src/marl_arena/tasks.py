@@ -514,6 +514,12 @@ def get_vmas_spec_version() -> str:
     return f"vmas=={pkg_version('vmas')}"
 
 
+def _resolve_vmas_scenario(name):
+    from marl_arena.vmas_custom import resolve
+
+    return resolve(name)
+
+
 class VMASTaskEnv:
     """Deterministic ArenaEnv wrapper around VMAS continuous multi-agent tasks."""
 
@@ -524,7 +530,7 @@ class VMASTaskEnv:
         self._render_enabled = render
         self._vmas = vmas
         self._env = vmas.make_env(
-            scenario=spec.metadata["scenario"],
+            scenario=_resolve_vmas_scenario(spec.metadata["scenario"]),
             num_envs=1,
             device="cpu",
             continuous_actions=True,
@@ -620,6 +626,7 @@ def register_vmas_task(
     action_dims: dict[str, int],
     max_episode_steps: int = 100,
     scenario_kwargs: dict[str, Any] | None = None,
+    action_bound: float = 1.0,
 ) -> TaskSpec:
     metadata: dict[str, Any] = {"scenario": scenario}
     if scenario_kwargs:
@@ -638,6 +645,8 @@ def register_vmas_task(
             version_fn=get_vmas_spec_version,
             supports_render=True,
             metadata=metadata,
+            action_low=-action_bound,
+            action_high=action_bound,
         ),
         overwrite=True,
     )
@@ -658,6 +667,34 @@ register_vmas_task(
     obs_dims={f"agent_{i}": 11 for i in range(4)},
     action_dims={f"agent_{i}": 2 for i in range(4)},
     max_episode_steps=100,
+)
+register_vmas_task(
+    task_id="vmas-give-way",
+    scenario="give_way",
+    description="VMAS Give Way (2 agents swap ends of a one-lane corridor; one must yield into the side pocket)",
+    obs_dims={f"agent_{i}": 4 for i in range(2)},   # own position and velocity only: they cannot see each other
+    action_dims={f"agent_{i}": 2 for i in range(2)},
+    max_episode_steps=300,
+    action_bound=0.5,                                # the scenario's speed limit (v_range)
+)
+register_vmas_task(
+    task_id="vmas-give-way-riley",
+    scenario="give_way_riley",
+    description="VMAS Give Way + viewer reward idea: blocking each other costs points, getting past each other pays a bonus",
+    obs_dims={f"agent_{i}": 4 for i in range(2)},
+    action_dims={f"agent_{i}": 2 for i in range(2)},
+    max_episode_steps=300,
+    action_bound=0.5,
+)
+register_vmas_task(
+    task_id="vmas-give-way-see",
+    scenario="give_way",
+    description="VMAS Give Way, sighted (each agent also sees where the other one is)",
+    obs_dims={f"agent_{i}": 6 for i in range(2)},   # own position, velocity, and the other agent's relative position
+    action_dims={f"agent_{i}": 2 for i in range(2)},
+    max_episode_steps=300,
+    scenario_kwargs={"observe_rel_pos": True},
+    action_bound=0.5,
 )
 
 

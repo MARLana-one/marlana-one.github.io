@@ -309,6 +309,28 @@ class CriticNet(nn.Module):
         return self.net(x).squeeze(-1)
 
 
+class GrownCritic(nn.Module):
+    """IPPO-to-CTDE switch: V(s, o) = mean_i V_i(o_i) + R(s), with R's output layer zero-initialized.
+
+    Input is the concatenation [norm global state, norm o_0, norm o_1, ...]. At the moment of the
+    switch it predicts exactly the average of the pretrained independent critics.
+    """
+
+    def __init__(self, local_critics: list[CriticNet], gs_dim: int, obs_dims: list[int], hidden_dim: int) -> None:
+        super().__init__()
+        self.locals_ = nn.ModuleList(local_critics)
+        self.residual = CriticNet(gs_dim, hidden_dim=hidden_dim)
+        last = self.residual.net[-1]
+        nn.init.zeros_(last.weight)
+        nn.init.zeros_(last.bias)
+        self.gs_dim = gs_dim
+        self.offsets = np.cumsum([gs_dim] + list(obs_dims)).tolist()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        vals = [c(x[:, self.offsets[i] : self.offsets[i + 1]]) for i, c in enumerate(self.locals_)]
+        return torch.stack(vals, 0).mean(0) + self.residual(x[:, : self.gs_dim])
+
+
 class ExportableNormalizedActor(nn.Module):
     """Wraps a trained ActorNet with frozen obs normalization for standalone ONNX export."""
 
@@ -421,7 +443,11 @@ def train_single_seed(
     eval_episodes: int,
     eval_max_steps: int,
     share_params: bool = False,
+    critic_lr: float | None = None,
+    switch_at: int = 0,
 ) -> tuple[Any, list[tuple[int, float, float]]]:
+    critic_lr = lr if critic_lr is None else critic_lr
+    grow = switch_at > 0
     torch.manual_seed(seed)
     np.random.seed(seed)
 
@@ -430,6 +456,12 @@ def train_single_seed(
     n_agents = len(agents)
     is_centralized = algo in ("mappo", "happo")
     is_happo = algo == "happo"
+    if grow:
+        if algo != "mappo" or share_params:
+            raise ValueError("--switch-at needs --algo mappo without --share-params")
+        is_centralized = False  # start as IPPO, grow the centralized critic at switch_at
+    cdim = spec.global_state_dim
+    gs_norm = RunningMeanStd(spec.global_state_dim)
 
     if share_params and is_happo:
         raise ValueError("HAPPO requires per-agent actors (cannot use --share-params)")
@@ -458,13 +490,21 @@ def train_single_seed(
 
     if is_centralized:
         shared_critic = CriticNet(spec.global_state_dim, hidden_dim=hidden_dim)
-        critic_opt = torch.optim.Adam(shared_critic.parameters(), lr=lr, eps=1e-5)
-        gs_norm = RunningMeanStd(spec.global_state_dim)
+        critic_opt = torch.optim.Adam(shared_critic.parameters(), lr=critic_lr, eps=1e-5)
         val_norm = ValueNorm()
     else:
         critics = {a: CriticNet(spec.obs_dims[a], hidden_dim=hidden_dim) for a in agents}
-        critic_opts = {a: torch.optim.Adam(critics[a].parameters(), lr=lr, eps=1e-5) for a in agents}
+        critic_opts = {a: torch.optim.Adam(critics[a].parameters(), lr=critic_lr, eps=1e-5) for a in agents}
         val_norms = {a: ValueNorm() for a in agents}
+
+    grown = False
+
+    def crit_in(gs_raw: np.ndarray, obs_raw: dict[str, np.ndarray]) -> np.ndarray:
+        g = gs_norm.normalize(gs_raw)
+        if not grown:
+            return g
+        assert obs_norms is not None
+        return np.concatenate([g] + [obs_norms[a].normalize(obs_raw[a]) for a in agents], axis=-1)
 
     vec_env = VecArenaEnv(task_id, num_envs=num_envs, base_seed=seed * 1000)
     obs, gs = vec_env.reset(base_seed=seed * 1000)
@@ -499,9 +539,24 @@ def train_single_seed(
 
     try:
         for update in range(1, num_updates + 1):
+            if grow and not grown and env_steps >= switch_at:
+                grown = True
+                is_centralized = True
+                cdim = spec.global_state_dim + sum(spec.obs_dims[a] for a in agents)
+                shared_critic = GrownCritic(
+                    [critics[a] for a in agents], spec.global_state_dim, [spec.obs_dims[a] for a in agents], hidden_dim
+                )
+                critic_opt = torch.optim.Adam(shared_critic.parameters(), lr=critic_lr, eps=1e-5)
+                val_norm = ValueNorm()
+                vn0 = val_norms[agents[0]]
+                val_norm.running_mean, val_norm.running_mean_sq, val_norm.debiasing_term = (
+                    vn0.running_mean, vn0.running_mean_sq, vn0.debiasing_term
+                )
+                print(f"  [seed={seed}] step={env_steps}: switched to grown centralized critic", flush=True)
             # Linear LR decay
             frac = max(0.05, 1.0 - (update - 1) / max(1, num_updates))
             cur_lr = lr * frac
+            cur_clr = critic_lr * frac
             if share_params and shared_actor_opt is not None:
                 for pg in shared_actor_opt.param_groups:
                     pg["lr"] = cur_lr
@@ -511,11 +566,11 @@ def train_single_seed(
                         pg["lr"] = cur_lr
             if is_centralized:
                 for pg in critic_opt.param_groups:
-                    pg["lr"] = cur_lr
+                    pg["lr"] = cur_clr
             else:
                 for opt in critic_opts.values():
                     for pg in opt.param_groups:
-                        pg["lr"] = cur_lr
+                        pg["lr"] = cur_clr
 
             # Rollout buffers: shape [T, N, ...]
             obs_buf_dim = {a: (spec.max_obs_dim + n_agents if share_params else spec.obs_dims[a]) for a in agents}
@@ -523,7 +578,7 @@ def train_single_seed(
             buf_act = {a: np.zeros((rollout_len, num_envs, spec.action_dims[a]), dtype=np.float32) for a in agents}
             buf_lp = {a: np.zeros((rollout_len, num_envs), dtype=np.float32) for a in agents}
             buf_val = {a: np.zeros((rollout_len, num_envs), dtype=np.float32) for a in agents}
-            buf_gs = np.zeros((rollout_len, num_envs, spec.global_state_dim), dtype=np.float32)
+            buf_gs = np.zeros((rollout_len, num_envs, cdim), dtype=np.float32)
             buf_rew = np.zeros((rollout_len, num_envs), dtype=np.float32)
             buf_term = np.zeros((rollout_len, num_envs), dtype=np.float32)
             buf_done = np.zeros((rollout_len, num_envs), dtype=np.float32)
@@ -544,9 +599,10 @@ def train_single_seed(
                         obs_norms[a].update(obs[a])
                         buf_obs[a][t] = obs_norms[a].normalize(obs[a])
 
-                if is_centralized:
+                if is_centralized or grow:
                     gs_norm.update(gs)
-                    buf_gs[t] = gs_norm.normalize(gs)
+                if is_centralized:
+                    buf_gs[t] = crit_in(gs, obs)
 
                 env_actions: dict[str, np.ndarray] = {}
                 with torch.no_grad():
@@ -581,7 +637,7 @@ def train_single_seed(
                 if np.any(trunc_mask):
                     with torch.no_grad():
                         if is_centralized:
-                            fgs_n = gs_norm.normalize(final_gs[trunc_mask])
+                            fgs_n = crit_in(final_gs[trunc_mask], {a: final_obs[a][trunc_mask] for a in agents})
                             bv = val_norm.denormalize(shared_critic(torch.from_numpy(fgs_n)).numpy())
                             for a in agents:
                                 buf_trunc_boot[a][t, trunc_mask] = bv
@@ -603,7 +659,7 @@ def train_single_seed(
             # Final bootstrap values at t = rollout_len
             with torch.no_grad():
                 if is_centralized:
-                    last_gs_n = gs_norm.normalize(gs)
+                    last_gs_n = crit_in(gs, obs)
                     last_v_shared = val_norm.denormalize(shared_critic(torch.from_numpy(last_gs_n)).numpy())
                     last_vals = {a: last_v_shared for a in agents}
                 else:
@@ -637,7 +693,7 @@ def train_single_seed(
                 shared_ret = ret_by_agent[agents[0]]
                 val_norm.update(shared_ret)
                 norm_shared_ret = val_norm.normalize(shared_ret).reshape(-1)
-                flat_gs = torch.from_numpy(buf_gs.reshape(-1, spec.global_state_dim))
+                flat_gs = torch.from_numpy(buf_gs.reshape(-1, cdim))
                 flat_shared_ret = torch.from_numpy(norm_shared_ret)
             else:
                 flat_norm_rets = {}
@@ -845,6 +901,14 @@ def main() -> None:
     parser.add_argument("--eval-max-steps", type=int, default=1000)
     parser.add_argument("--tuning-mode", choices=["fixed_suite", "per_env"], default="fixed_suite")
     parser.add_argument("--name", type=str, default=None, help="Override method_name in meta.yaml")
+    parser.add_argument("--critic-lr", type=float, default=None, help="Critic learning rate (default: --lr)")
+    parser.add_argument(
+        "--switch-at",
+        type=int,
+        default=0,
+        help="MAPPO only: train as IPPO until this many steps, then grow a centralized critic "
+        "V(s,o) = mean_i V_i(o_i) + R(s) (R zero-initialized)",
+    )
     args = parser.parse_args()
 
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
@@ -880,6 +944,8 @@ def main() -> None:
             eval_episodes=args.eval_episodes,
             eval_max_steps=args.eval_max_steps,
             share_params=args.share_params,
+            critic_lr=args.critic_lr,
+            switch_at=args.switch_at,
         )
         if args.share_params:
             export_shared_onnx(exportable, task_id=args.task, out_dir=policies_dir, copy_idx=copy_idx, use_agent_id=True)
@@ -937,6 +1003,8 @@ def main() -> None:
             "entropy_coef": args.entropy_coef,
             "gamma": args.gamma,
             "gae_lambda": args.gae_lambda,
+            "critic_lr": args.critic_lr if args.critic_lr is not None else args.lr,
+            "switch_at": args.switch_at,
         },
         "code_link": "examples/train_ppo.py",
         "track": "track1",

@@ -49,7 +49,9 @@ class TorchRMS:
 def make_vmas(spec, num_envs: int, seed: int):
     import vmas
 
-    return vmas.make_env(spec.metadata["scenario"], num_envs=num_envs, device="cpu", continuous_actions=True,
+    from marl_arena.vmas_custom import resolve
+
+    return vmas.make_env(resolve(spec.metadata["scenario"]), num_envs=num_envs, device="cpu", continuous_actions=True,
                          max_steps=None, seed=seed, **spec.metadata.get("scenario_kwargs", {}))
 
 
@@ -61,7 +63,7 @@ def evaluate(spec, actors, rms, episodes: int, seed: int) -> tuple[float, float]
     ret = torch.zeros(episodes)
     alive = torch.ones(episodes, dtype=torch.bool)
     for _ in range(spec.max_episode_steps):
-        acts = [torch.clamp(actors[i].mean(rms[i](obs[i])), -1, 1) for i in range(len(actors))]
+        acts = [torch.clamp(actors[i].mean(rms[i](obs[i])), spec.action_low, spec.action_high) for i in range(len(actors))]
         obs, rews, dones, _ = env.step(acts)
         ret += torch.stack(rews).mean(0) * alive
         alive &= ~dones
@@ -99,7 +101,7 @@ def train_seed(args, spec, seed: int):
     obs = torch.stack(env.reset())                             # (n, E, od)
     ep_len = torch.zeros(E, dtype=torch.long)
     steps, curve, t0 = 0, [], time.time()
-    next_eval = 0
+    next_eval = next_snap = 0
     while True:
         if steps >= next_eval:
             m, s = evaluate(spec, actors, rms, args.eval_episodes, 10_000 + seed)
@@ -107,6 +109,12 @@ def train_seed(args, spec, seed: int):
             print(f"  [seed={seed}] step={steps:,}/{args.total_steps:,} "
                   f"({steps / max(time.time() - t0, 1e-9):,.0f} sps)  eval_return={m:.2f} ± {s:.2f}", flush=True)
             next_eval += args.eval_every
+            if args.snapshot_every and steps >= next_snap:                 # keep policies along the way for videos
+                next_snap += args.snapshot_every
+                snap = {ag: ExportableNormalizedActor(actors[i], rms[i].mean.numpy().copy(), rms[i].var.numpy().copy())
+                        for i, ag in enumerate(spec.agents)}
+                export_per_agent_onnx(snap, task_id=args.task, copy_idx=0,
+                                      out_dir=args.out / "snapshots" / f"seed{seed}_step{steps:09d}")
         if steps >= args.total_steps:
             break
 
@@ -120,7 +128,7 @@ def train_seed(args, spec, seed: int):
                 acts, lps = zip(*[actors[i].act(nobs[i]) for i in range(n)])
                 acts, lps = torch.stack(acts), torch.stack(lps)
                 v = values(nobs)
-                nxt, rews, dones, _ = env.step([torch.clamp(acts[i], -1, 1) for i in range(n)])
+                nxt, rews, dones, _ = env.step([torch.clamp(acts[i], spec.action_low, spec.action_high) for i in range(n)])
                 nxt = torch.stack(nxt)
                 r = torch.stack(rews).mean(0).unsqueeze(0).repeat(n, 1)   # shared team reward, one row per agent
                 ep_len += 1
@@ -207,6 +215,8 @@ def main() -> None:
     p.add_argument("--eval-every", type=int, default=1_000_000)
     p.add_argument("--eval-episodes", type=int, default=32)
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--snapshot-every", type=int, default=0,
+                   help="also export ONNX policies every N steps (a multiple of --eval-every) to <out>/snapshots")
     p.add_argument("--name", default=None)
     args = p.parse_args()
 
